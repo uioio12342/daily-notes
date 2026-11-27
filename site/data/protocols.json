@@ -1,0 +1,1496 @@
+{
+ "updated": "2026-11-26",
+ "method": "分數 1–10 為依已查證事實做的主觀推論，不是實測；權重：穩定 35%、抗偵測 30%、速度 15%、熱度 10%、新穎 10%。中國大陸一手實測證據整體稀少。",
+ "clients": [
+  {
+   "id": "v2rayng",
+   "name": "v2rayNG",
+   "core": "Xray v26.10.31",
+   "ver": "2.3.15",
+   "date": "2026-11-01",
+   "url": "https://github.com/2dust/v2rayNG/releases"
+  },
+  {
+   "id": "nekobox",
+   "name": "NekoBox",
+   "core": "sing-box 1.12.19-neko-1",
+   "ver": "1.4.2",
+   "date": "2026-02-09",
+   "url": "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases",
+   "note": "官方稱輕度維護、不接受功能請求"
+  },
+  {
+   "id": "flclash",
+   "name": "FlClash",
+   "core": "mihomo（內建版本未證實）",
+   "ver": "0.8.99",
+   "date": "約 2026-10-03",
+   "url": "https://github.com/chen08209/FlClash/releases"
+  },
+  {
+   "id": "clashparty",
+   "name": "Clash Party",
+   "core": "mihomo（內建版本未證實）",
+   "ver": "2.0.3",
+   "date": "約 2026-09-20",
+   "url": "https://github.com/mihomo-party-org/clash-party/releases"
+  },
+  {
+   "id": "clashverge",
+   "name": "Clash Verge Rev",
+   "core": "mihomo（內建版本未證實）",
+   "ver": "2.5.10",
+   "date": "2026-11-03",
+   "url": "https://github.com/clash-verge-rev/clash-verge-rev/releases"
+  }
+ ],
+ "cores": [
+  {
+   "name": "Xray-core",
+   "ver": "v26.10.31",
+   "date": "2026-10-31"
+  },
+  {
+   "name": "sing-box",
+   "ver": "1.14.4",
+   "date": "2026-10-24（年份推測）"
+  },
+  {
+   "name": "hysteria",
+   "ver": "app/v2.13.0",
+   "date": "2026-10-05（年份推測）"
+  },
+  {
+   "name": "mihomo",
+   "ver": "v1.19.30",
+   "date": "2026-08-16"
+  }
+ ],
+ "protocols": [
+  {
+   "id": "reality-vision",
+   "name": "VLESS + Reality + Vision",
+   "tags": [
+    "王炸"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 7,
+    "evasion": 7,
+    "speed": 7,
+    "heat": 9,
+    "novelty": 5
+   },
+   "gfw_target": "借用真實網站的 TLS1.3 握手，避開主動探測與 TLS-in-TLS 外觀；Vision 流控處理內外層 TLS 的長度特徵。TCP 443 也避開已證實的 QUIC SNI 封鎖。",
+   "scenario": "大多數情況的首選主力；VPS 與目標站同區域時效果最好。",
+   "risk": "本研究沒有找到「GFW 專門封鎖 Reality」的一手報告；Reality 被封的實例僅見俄羅斯（#5332）。風險在 IP 層封鎖與目標站選擇。",
+   "repo": "https://github.com/XTLS/Xray-core",
+   "release": {
+    "v": "v26.10.31",
+    "date": "2026-10-31",
+    "note": "緊急更新：預設停用 MPTCP"
+   },
+   "sources": [
+    {
+     "t": "Xray-core releases",
+     "u": "https://github.com/XTLS/Xray-core/releases"
+    },
+    {
+     "t": "Xray-core #5332（俄羅斯案例）",
+     "u": "https://github.com/XTLS/Xray-core/issues/5332"
+    },
+    {
+     "t": "二手整理：Reality 目標站原則（botmonster）",
+     "u": "https://botmonster.com/self-hosting/vless-reality-vs-hysteria-2/"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "2.x",
+     "c": "v"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "1.4.x（sing-box 核心）",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "reality-opts + flow",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "reality-opts + flow",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "reality-opts + flow",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 70.0,
+   "rank": 1,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "naiveproxy",
+   "name": "NaiveProxy",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 7,
+    "evasion": 7,
+    "speed": 6,
+    "heat": 7,
+    "novelty": 4
+   },
+   "gfw_target": "用 Chromium 網路堆疊，TLS 指紋與 Chrome 相同；HTTP/2 CONNECT + padding 對抗流量分類、TLS 指紋、長度分析；前端 server 對探測回應正常網站。",
+   "scenario": "想要『看起來就是 Chrome』的人；有網域、能自編 Caddy 或用 sing-box naive 入站。",
+   "risk": "客戶端支援少；mihomo 不支援；官方服務端需 xcaddy 自編。",
+   "repo": "https://github.com/klzgrad/naiveproxy",
+   "release": {
+    "v": "v154.0.8037.49-2",
+    "date": "9/25（資產時間戳顯示 2026）",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "NaiveProxy README",
+     "u": "https://github.com/klzgrad/naiveproxy"
+    },
+    {
+     "t": "releases",
+     "u": "https://github.com/klzgrad/naiveproxy/releases"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "p",
+     "v": "需 naive 插件",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "n",
+     "v": "wiki 索引未列",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "n",
+     "v": "同左",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "n",
+     "v": "同左",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "best-effort",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 65.5,
+   "rank": 2,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "xhttp-reality",
+   "name": "VLESS + XHTTP + Reality",
+   "tags": [
+    "王炸"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 6,
+    "evasion": 7,
+    "speed": 6,
+    "heat": 7,
+    "novelty": 7
+   },
+   "gfw_target": "XHTTP 把上行拆包、下行串流，上下行可走不同路徑，對抗單一長連線的 TLS-in-TLS／固定標頭特徵；可再搭 Reality 或走 CDN。",
+   "scenario": "想要比 Vision 更靈活、日後可無痛轉 CDN 的人。",
+   "risk": "沒有中國實測；預設 maxConcurrency=1 會開大量連線，對連線數敏感的網路有風險（俄羅斯案例）。",
+   "repo": "https://github.com/XTLS/Xray-core",
+   "release": {
+    "v": "v26.10.31",
+    "date": "2026-10-31",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "XHTTP 設計討論 #4113",
+     "u": "https://github.com/XTLS/Xray-core/discussions/4113"
+    },
+    {
+     "t": "net4people #440",
+     "u": "https://github.com/net4people/bbs/issues/440"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "需含新版 Xray（版本未證實）",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "n",
+     "v": "sing-box 無 XHTTP",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "network: xhttp（早於 1.19.28 已支援）",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "network: xhttp（早於 1.19.28 已支援）",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "network: xhttp（早於 1.19.28 已支援）",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 65.0,
+   "rank": 3,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "vless-encryption",
+   "name": "VLESS Encryption（ML-KEM-768 抗量子）",
+   "tags": [
+    "王炸",
+    "新星"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 5,
+    "evasion": 6,
+    "speed": 7,
+    "heat": 5,
+    "novelty": 9
+   },
+   "gfw_target": "在 VLESS 層加上後量子 1-RTT／0-RTT 加密，防止未來解密與重放；屬加密層而非偽裝層。",
+   "scenario": "與 XHTTP／CDN 搭配做長期備援；防範「先收集、後解密」。",
+   "risk": "單用沒有 TLS 外觀，可能落入 2021 年起的全加密流量啟發式；找不到中國實測；xray vlessenc 輸出格式未實機驗證。",
+   "repo": "https://github.com/XTLS/Xray-core",
+   "release": {
+    "v": "v25.9.5 起",
+    "date": "2025-09（tag 推測）",
+    "note": "新增 xray vlessenc"
+   },
+   "sources": [
+    {
+     "t": "Xray v25.9.5 release（newreleases）",
+     "u": "https://newreleases.io/project/github/XTLS/Xray-core/release/v25.9.5"
+    },
+    {
+     "t": "mihomo VLESS 文件（encryption 欄位）",
+     "u": "https://wiki.metacubex.one/en/config/proxies/vless/"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "需 Xray ≥ v25.9.5",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "n",
+     "v": "sing-box 無",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "encryption: mlkem768x25519plus…",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "encryption: mlkem768x25519plus…",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "encryption: mlkem768x25519plus…",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "best-effort",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 60.0,
+   "rank": 4,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "ss2022-shadowtls",
+   "name": "Shadowsocks-2022 + ShadowTLS v3",
+   "tags": [
+    "王炸"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 6,
+    "evasion": 6,
+    "speed": 7,
+    "heat": 6,
+    "novelty": 4
+   },
+   "gfw_target": "ShadowTLS 與真實網站完成有效憑證的 TLS 握手後才轉發，抵抗主動探測與 SNI/證書檢查；內層 SS-2022 提供加密。",
+   "scenario": "不想要網域與憑證、又要 TLS 外觀；Reality 之外的第二套 TCP 備援。",
+   "risk": "ShadowTLS 本身不加密；v3 協議細節本研究未讀到；無中國實測。",
+   "repo": "https://github.com/ihciah/shadow-tls",
+   "release": {
+    "v": "v0.2.25",
+    "date": "（年份未證實）",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "ShadowTLS README",
+     "u": "https://github.com/ihciah/shadow-tls"
+    },
+    {
+     "t": "mihomo AnyTLS 頁（shadow-tls-opts 範例）",
+     "u": "https://wiki.metacubex.one/en/config/proxies/anytls/"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "Xray 無 ShadowTLS",
+     "c": "v"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "sing-box shadowtls（App 內匯入方式未證實）",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "shadow-tls-opts v3，多協議自 v1.19.29",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "shadow-tls-opts v3，多協議自 v1.19.29",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "shadow-tls-opts v3，多協議自 v1.19.29",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 59.5,
+   "rank": 5,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "anytls",
+   "name": "AnyTLS",
+   "tags": [
+    "冷門",
+    "新星"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 5,
+    "evasion": 6,
+    "speed": 7,
+    "heat": 6,
+    "novelty": 7
+   },
+   "gfw_target": "針對 TLS-in-TLS 握手指紋：彈性封包切分與 padding 策略、連線多工，降低內層握手的可辨識度。",
+   "scenario": "已有網域與憑證、想要輕量新協議；sing-box / mihomo 系用戶。",
+   "risk": "官方 README 稱 anytls-go 是參考實作；中國實測缺；mihomo 不支援 AnyTLS+Reality。",
+   "repo": "https://github.com/anytls/anytls-go",
+   "release": {
+    "v": "v0.0.13",
+    "date": "6/27（年份未證實）",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "AnyTLS README",
+     "u": "https://github.com/anytls/anytls-go"
+    },
+    {
+     "t": "mihomo AnyTLS",
+     "u": "https://wiki.metacubex.one/en/config/proxies/anytls/"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "源碼未見",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "sing-box ≥1.12（App 內未證實）",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "type: anytls",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "type: anytls",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "type: anytls",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 59.0,
+   "rank": 6,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "hysteria2-salamander",
+   "name": "Hysteria2 + Salamander（端口跳躍）",
+   "tags": [
+    "王炸"
+   ],
+   "transport": "UDP",
+   "scores": {
+    "stability": 4,
+    "evasion": 5,
+    "speed": 9,
+    "heat": 7,
+    "novelty": 6
+   },
+   "gfw_target": "Salamander 混淆去除 QUIC 特徵、端口跳躍分散 UDP QoS／單端口封鎖；Brutal/BBR 提速。",
+   "scenario": "網路品質差、需要高吞吐（影片）的場景；作為 TCP 方案的並行備援。",
+   "risk": "GFW 自 2024-04 起對 QUIC SNI 封鎖，論文指出該機制可能被濫用封鎖任意 UDP；中國實測缺。官方持續更新，已加入 SNI 分片等對策。",
+   "repo": "https://github.com/apernet/hysteria",
+   "release": {
+    "v": "app/v2.13.0",
+    "date": "2026-10-05",
+    "note": "年份由資產時間戳推定"
+   },
+   "sources": [
+    {
+     "t": "USENIX Security 2025：QUIC SNI 審查",
+     "u": "https://www.usenix.org/conference/usenixsecurity25/presentation/zohaib"
+    },
+    {
+     "t": "net4people #468",
+     "u": "https://github.com/net4people/bbs/issues/468"
+    },
+    {
+     "t": "net4people #505（SNI 分片對策）",
+     "u": "https://github.com/net4people/bbs/issues/505"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "hy2://，含 obfs/mport",
+     "c": "v"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "sing-box hy2",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "ports / hop-interval / obfs",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "ports / hop-interval / obfs",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "ports / hop-interval / obfs",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 55.5,
+   "rank": 7,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "trojan-reality",
+   "name": "Trojan + Reality（sing-box）",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 5,
+    "evasion": 6,
+    "speed": 7,
+    "heat": 4,
+    "novelty": 5
+   },
+   "gfw_target": "用 sing-box 核心跑 Trojan over Reality：指紋與 Xray 系 VLESS 不同，作為第二套 Reality 備援。",
+   "scenario": "Xray 被特定偵測盯上時換核心。",
+   "risk": "mihomo 的 trojan + reality-opts 依近年版本；v2rayNG 匯入未證實。",
+   "repo": "https://github.com/SagerNet/sing-box",
+   "release": {
+    "v": "1.14.4",
+    "date": "2026-10-24（年份推測）",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "sing-box releases",
+     "u": "https://github.com/SagerNet/sing-box/releases"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "u",
+     "v": "未證實",
+     "c": "u"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "trojan + reality-opts",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "trojan + reality-opts",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "trojan + reality-opts",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 55.0,
+   "rank": 8,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "mieru",
+   "name": "Mieru（謎）",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP/UDP",
+   "scores": {
+    "stability": 5,
+    "evasion": 5,
+    "speed": 7,
+    "heat": 5,
+    "novelty": 6
+   },
+   "gfw_target": "不使用 TLS，XChaCha20-Poly1305 + 隨機 padding + 重放偵測，目標是讓流量沒有可辨識的固定特徵。",
+   "scenario": "沒有網域、想要無 TLS 外觀的備援。",
+   "risk": "屬「全加密」路線，面對 2021 年起 GFW 的全加密流量啟發式（可列印字元比例<70%）需自行實測；無中國實測回報。",
+   "repo": "https://github.com/enfein/mieru",
+   "release": {
+    "v": "v3.2.1",
+    "date": "（頁面無日期）",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "Mieru README",
+     "u": "https://github.com/enfein/mieru"
+    },
+    {
+     "t": "GFW 全加密流量封鎖研究",
+     "u": "https://geneva.cs.umd.edu/posts/fully-encrypted-traffic/en/"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "p",
+     "v": "需 mieru 插件",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "type: mieru",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "type: mieru",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "type: mieru",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "best-effort",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 54.0,
+   "rank": 9,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "xhttp-cdn",
+   "name": "XHTTP + TLS（Cloudflare CDN）",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 5,
+    "evasion": 6,
+    "speed": 4,
+    "heat": 5,
+    "novelty": 6
+   },
+   "gfw_target": "走 CDN：VPS IP 被封時只要 CDN 的 IP 還通就能用；XHTTP 針對 CDN/中間盒緩衝與 TLS-in-TLS 特徵設計。",
+   "scenario": "IP 封鎖時的救命備援。",
+   "risk": "CDN 緩衝使速度較慢、線路依 CF 到中國的路徑；需遵守 CF 條款；設定較複雜（本腳本欄位部分未驗證）。",
+   "repo": "https://github.com/XTLS/Xray-core",
+   "release": {
+    "v": "v26.10.31",
+    "date": "2026-10-31",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "XHTTP 設計討論 #4113",
+     "u": "https://github.com/XTLS/Xray-core/discussions/4113"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "n",
+     "v": "sing-box 無 XHTTP",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "network: xhttp",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "network: xhttp",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "network: xhttp",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "best-effort",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 52.5,
+   "rank": 10,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "trusttunnel",
+   "name": "TrustTunnel",
+   "tags": [
+    "冷門",
+    "新星"
+   ],
+   "transport": "TCP/UDP",
+   "scores": {
+    "stability": 4,
+    "evasion": 5,
+    "speed": 7,
+    "heat": 4,
+    "novelty": 8
+   },
+   "gfw_target": "HTTP/1.1、HTTP/2、QUIC 的 VPN，目標是看起來像一般 HTTPS 以對抗節流與 DPI。",
+   "scenario": "想試官方 VPN 型方案、接受互動設定的人。",
+   "risk": "「無法被偵測」是廠商宣稱，無獨立驗證；無中國實測；本工具只能半自動。",
+   "repo": "https://github.com/TrustTunnel/TrustTunnel",
+   "release": {
+    "v": "（未查）",
+    "date": "",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "TrustTunnel README",
+     "u": "https://github.com/TrustTunnel/TrustTunnel"
+    },
+    {
+     "t": "Throne releases（含 TrustTunnel）",
+     "u": "https://github.com/throneproj/Throne/releases"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "n",
+     "v": "Throne 1.3.x 有支援",
+     "c": "u"
+    },
+    "flclash": {
+     "s": "u",
+     "v": "wiki 有 trusttunnel 頁（欄位未驗證）",
+     "c": "u"
+    },
+    "clashparty": {
+     "s": "u",
+     "v": "wiki 有 trusttunnel 頁（欄位未驗證）",
+     "c": "u"
+    },
+    "clashverge": {
+     "s": "u",
+     "v": "wiki 有 trusttunnel 頁（欄位未驗證）",
+     "c": "u"
+    }
+   },
+   "deploy": {
+    "conf": "manual",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 51.5,
+   "rank": 11,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "reality-grpc",
+   "name": "VLESS + gRPC + Reality",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 5,
+    "evasion": 6,
+    "speed": 6,
+    "heat": 4,
+    "novelty": 3
+   },
+   "gfw_target": "gRPC 把流量切成 HTTP/2 流，改變長度與時序分佈；仍由 Reality 提供真實握手外觀。",
+   "scenario": "Vision 被某些網路處理不佳時的替代傳輸。",
+   "risk": "Xray 維護者表示 gRPC 標頭只是偽裝；不能搭配 Vision；無中國實測。",
+   "repo": "https://github.com/XTLS/Xray-core",
+   "release": {
+    "v": "v26.10.31",
+    "date": "2026-10-31",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "net4people #440（維護者澄清）",
+     "u": "https://github.com/net4people/bbs/issues/440"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "sing-box grpc",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "grpc-opts",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "grpc-opts",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "grpc-opts",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 51.5,
+   "rank": 12,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "httpupgrade-tls",
+   "name": "VLESS + HTTPUpgrade + TLS",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 5,
+    "evasion": 5,
+    "speed": 7,
+    "heat": 4,
+    "novelty": 4
+   },
+   "gfw_target": "WebSocket 的輕量替代（沒有 WS 幀開銷），搭正規網域與憑證。",
+   "scenario": "已有網站/網域、想用最簡單 TLS 傳輸的人。",
+   "risk": "沒有 Reality 的借殼保護，IP 被封就沒救；需要網域。",
+   "repo": "https://github.com/XTLS/Xray-core",
+   "release": {
+    "v": "v26.10.31",
+    "date": "2026-10-31",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "Xray-core releases",
+     "u": "https://github.com/XTLS/Xray-core/releases"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "sing-box httpupgrade",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "ws-opts v2ray-http-upgrade",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "ws-opts v2ray-http-upgrade",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "ws-opts v2ray-http-upgrade",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 51.0,
+   "rank": 13,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "sudoku",
+   "name": "Sudoku（數獨）",
+   "tags": [
+    "冷門",
+    "新星"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 4,
+    "evasion": 5,
+    "speed": 5,
+    "heat": 4,
+    "novelty": 9
+   },
+   "gfw_target": "明確針對 GFW 的熵／可列印字元比例規則：用 4x4 數獨映射資料、可選 ASCII 偏好表，並對主動探測 fallback 到誘餌服務。",
+   "scenario": "想試最新、專為全加密流量規則設計的實驗性方案。",
+   "risk": "2025-10 才開始的新專案，README 無任何中國測試結果；本工具的伺服器設定欄位未實機驗證。",
+   "repo": "https://github.com/SUDOKU-ASCII/sudoku",
+   "release": {
+    "v": "v0.5.2.0",
+    "date": "（約一個月前，日期未證實）",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "Sudoku README",
+     "u": "https://github.com/SUDOKU-ASCII/sudoku"
+    },
+    {
+     "t": "mihomo Sudoku 頁",
+     "u": "https://wiki.metacubex.one/en/config/proxies/sudoku/"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "n",
+     "v": "未證實",
+     "c": "u"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "需 Mihomo > v1.19.21",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "需 Mihomo > v1.19.21",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "需 Mihomo > v1.19.21",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "unverified",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 49.5,
+   "rank": 14,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "amneziawg",
+   "name": "AmneziaWG",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "UDP",
+   "scores": {
+    "stability": 4,
+    "evasion": 4,
+    "speed": 8,
+    "heat": 5,
+    "novelty": 6
+   },
+   "gfw_target": "針對 WireGuard 固定握手簽名：垃圾封包 Jc/Jmin/Jmax、padding S1/S2、替換訊息類型 H1–H4（新版另有 I1–I5 簽名封包）。",
+   "scenario": "已經在用 WireGuard、想要整機 VPN 的場景。",
+   "risk": "UDP；無中國實測，有效性未證實；需要 dkms 內核模組，本腳本僅支援 Ubuntu。",
+   "repo": "https://github.com/amnezia-vpn/amneziawg-go",
+   "release": {
+    "v": "（未查）",
+    "date": "",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "amneziawg-go README",
+     "u": "https://github.com/amnezia-vpn/amneziawg-go"
+    },
+    {
+     "t": "mihomo releases（AmneziaWG v3.0/3.1）",
+     "u": "https://github.com/MetaCubeX/mihomo/releases"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "只支援標準 WireGuard",
+     "c": "v"
+    },
+    "nekobox": {
+     "s": "u",
+     "v": "未證實",
+     "c": "u"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "核心≥1.19.30（GUI 內建核心未證實）",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "同左",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "同左",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "unverified",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 49.0,
+   "rank": 15,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "shadowquic",
+   "name": "ShadowQUIC",
+   "tags": [
+    "冷門",
+    "新星"
+   ],
+   "transport": "UDP",
+   "scores": {
+    "stability": 4,
+    "evasion": 4,
+    "speed": 7,
+    "heat": 3,
+    "novelty": 7
+   },
+   "gfw_target": "最小標頭、0-RTT，以 JLS 偽裝任意 SNI 且不需憑證，宣稱抗劫持與主動探測。",
+   "scenario": "實驗；想繞開憑證與網域的 QUIC 方案。",
+   "risk": "QUIC SNI 審查背景下偽造 SNI 需謹慎（推論）；README 沒有版本資訊與中國實測；本工具設定欄位未驗證。",
+   "repo": "https://github.com/spongebob888/shadowquic",
+   "release": {
+    "v": "（未查）",
+    "date": "",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "ShadowQUIC README",
+     "u": "https://github.com/spongebob888/shadowquic"
+    },
+    {
+     "t": "UPB：中國 QUIC 審查量測",
+     "u": "https://upb-syssec.github.io/blog/2025/quic-china"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "n",
+     "v": "未證實",
+     "c": "u"
+    },
+    "flclash": {
+     "s": "u",
+     "v": "v1.19.29 起加入（欄位未驗證）",
+     "c": "u"
+    },
+    "clashparty": {
+     "s": "u",
+     "v": "v1.19.29 起加入（欄位未驗證）",
+     "c": "u"
+    },
+    "clashverge": {
+     "s": "u",
+     "v": "v1.19.29 起加入（欄位未驗證）",
+     "c": "u"
+    }
+   },
+   "deploy": {
+    "conf": "unverified",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 46.5,
+   "rank": 16,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "ss2022",
+   "name": "Shadowsocks-2022（對照組）",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 4,
+    "evasion": 4,
+    "speed": 7,
+    "heat": 6,
+    "novelty": 3
+   },
+   "gfw_target": "新一代 SS：AEAD-2022 防重放與長度洩漏；但仍是全加密、無偽裝。",
+   "scenario": "只當對照組或老設備相容。",
+   "risk": "全加密流量落在 2021 年起 GFW 的啟發式偵測範圍；本研究找不到針對 2022 版的可靠中國實測，分數信心低。",
+   "repo": "https://github.com/shadowsocks/shadowsocks-rust",
+   "release": {
+    "v": "（未查）",
+    "date": "",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "GFW 全加密流量封鎖研究",
+     "u": "https://geneva.cs.umd.edu/posts/fully-encrypted-traffic/en/"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "Xray 支援 SS-2022（未證實 App 版本）",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "type: ss, 2022 cipher",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "type: ss, 2022 cipher",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "type: ss, 2022 cipher",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 45.5,
+   "rank": 17,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "tuic-v5",
+   "name": "TUIC v5",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "UDP",
+   "scores": {
+    "stability": 3,
+    "evasion": 4,
+    "speed": 8,
+    "heat": 4,
+    "novelty": 5
+   },
+   "gfw_target": "QUIC 多路復用、0-RTT、原生 UDP relay，延遲低。",
+   "scenario": "低延遲遊戲／語音，作為 Hysteria2 的替補。",
+   "risk": "同為 QUIC，風險同 Hysteria2；本研究找不到任何 TUIC v5 在中國的可靠來源，分數信心最低。",
+   "repo": "https://github.com/tuic-protocol/tuic",
+   "release": {
+    "v": "（未查）",
+    "date": "",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "USENIX Security 2025：QUIC SNI 審查",
+     "u": "https://www.usenix.org/conference/usenixsecurity25/presentation/zohaib"
+    },
+    {
+     "t": "mihomo TUIC 頁",
+     "u": "https://wiki.metacubex.one/en/config/proxies/tuic/"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "源碼未見（未證實完整）",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "sing-box tuic",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "uuid + password（V5）",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "uuid + password（V5）",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "uuid + password（V5）",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 43.5,
+   "rank": 18,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "juicity",
+   "name": "Juicity",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "UDP",
+   "scores": {
+    "stability": 3,
+    "evasion": 4,
+    "speed": 7,
+    "heat": 3,
+    "novelty": 4
+   },
+   "gfw_target": "受 TUIC 啟發的 QUIC 代理：更穩定的 UDP、較好的 Go 客戶端相容。",
+   "scenario": "已熟悉 TUIC 家族的實驗用途。",
+   "risk": "活躍度未證實；QUIC SNI 封鎖風險；客戶端幾乎只有官方。",
+   "repo": "https://github.com/juicity/juicity",
+   "release": {
+    "v": "（未查）",
+    "date": "",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "Juicity README",
+     "u": "https://github.com/juicity/juicity"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "u",
+     "v": "未證實",
+     "c": "u"
+    },
+    "flclash": {
+     "s": "n",
+     "v": "wiki 索引未列",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "best-effort",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 40.0,
+   "rank": 19,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "brook",
+   "name": "Brook",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP/UDP",
+   "scores": {
+    "stability": 3,
+    "evasion": 3,
+    "speed": 6,
+    "heat": 4,
+    "novelty": 2
+   },
+   "gfw_target": "簡單的全加密代理（官方自有客戶端）。",
+   "scenario": "只當對照組；幾乎沒有偽裝。",
+   "risk": "全加密、無偽裝，抗偵測弱；第三方客戶端幾乎不支援。",
+   "repo": "https://github.com/txthinking/brook",
+   "release": {
+    "v": "（未查）",
+    "date": "",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "Brook GitHub",
+     "u": "https://github.com/txthinking/brook"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "n",
+     "v": "",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "best-effort",
+    "needs_domain": false
+   },
+   "note": "",
+   "composite": 34.5,
+   "rank": 20,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,391 @@
+{
+ "updated": "2026-11-26",
+ "generated_by": "seed（2026-11-26 研究）；之後由每日 AI 爬蟲更新",
+ "cat": [
+  {
+   "id": "gfw_quic",
+   "topic": "GFW 動態",
+   "say": "主人，今天我研究了以後發現：GFW 對 QUIC 的 SNI 封鎖已經是現在進行式。論文說它大規模解密 QUIC Initial 封包、用獨立黑名單，連 UDP 也可能被順手封掉，所以 Hysteria2、TUIC 這類 UDP 方案要當備胎，不要當主力喔。",
+   "go": null,
+   "src": [
+    {
+     "t": "USENIX Security 2025：QUIC SNI 審查",
+     "u": "https://www.usenix.org/conference/usenixsecurity25/presentation/zohaib"
+    },
+    {
+     "t": "net4people #468",
+     "u": "https://github.com/net4people/bbs/issues/468"
+    }
+   ]
+  },
+  {
+   "id": "gfw_aug",
+   "topic": "GFW 動態",
+   "say": "2025 年 8 月 20 日凌晨，GFW 在大約 74 分鐘內，對 TCP 443 無差別注入 RST+ACK，22、80、8443 卻沒事。這提醒我們：一定要準備 443 以外的備用端口和第二套協議。",
+   "go": null,
+   "src": [
+    {
+     "t": "gfw.report：443 RST 事件",
+     "u": "https://gfw.report/"
+    }
+   ]
+  },
+  {
+   "id": "gfw_henan",
+   "topic": "省份",
+   "say": "只有『有來源』的省份消息：河南自 2023 年 8 月起有自己的省級 SNI／HTTP Host 防火牆，封鎖約 420 萬個網域（全國約 74 萬）；研究沒在北京、上海、廣東、浙江、江蘇、四川發現同類區域審查。其他省份我沒找到可靠報告，所以不亂說。",
+   "go": null,
+   "src": [
+    {
+     "t": "China Digital Times：河南防火牆",
+     "u": "https://chinadigitaltimes.net/2025/05/henan-develops-its-own-regional-great-firewall-adding-layers-to-chinas-censorship/"
+    }
+   ]
+  },
+  {
+   "id": "proto_fe",
+   "topic": "協議加強",
+   "say": "全加密流量（Shadowsocks、VMess、obfs4）從 2021 年起被被動偵測：看前 6 個位元組的可列印字元比例、豁免 TLS/HTTP/SSH 開頭。想用 Mieru、Sudoku、SS-2022 這類『看起來全隨機』的協議，要記得它們正是這條規則的目標。",
+   "go": "mieru",
+   "src": [
+    {
+     "t": "全加密流量封鎖研究",
+     "u": "https://geneva.cs.umd.edu/posts/fully-encrypted-traffic/en/"
+    }
+   ]
+  },
+  {
+   "id": "new_sudoku",
+   "topic": "GitHub 新項目",
+   "say": "GitHub 上有個新孩子叫 Sudoku（SUDOKU-ASCII/sudoku）：專門針對『可列印字元比例／熵』規則，還會把可疑連線導向誘餌服務。它很新、沒有中國實測，想試的話點我，我幫你帶到一鍵部署面板！",
+   "go": "sudoku",
+   "src": [
+    {
+     "t": "Sudoku README",
+     "u": "https://github.com/SUDOKU-ASCII/sudoku"
+    }
+   ]
+  },
+  {
+   "id": "new_tt",
+   "topic": "GitHub 新項目",
+   "say": "TrustTunnel（TrustTunnel/TrustTunnel）是新的 HTTP/2/QUIC 型 VPN，Throne 1.3 已加入支援。它說自己『看起來就是 HTTPS』，不過那是廠商說法，還沒有獨立驗證喔。",
+   "go": "trusttunnel",
+   "src": [
+    {
+     "t": "TrustTunnel README",
+     "u": "https://github.com/TrustTunnel/TrustTunnel"
+    },
+    {
+     "t": "Throne releases",
+     "u": "https://github.com/throneproj/Throne/releases"
+    }
+   ]
+  },
+  {
+   "id": "cli_ver",
+   "topic": "客戶端",
+   "say": "客戶端新版本：v2rayNG 2.3.15（11/1，Xray v26.10.31，介面改 Compose）；Clash Verge Rev 2.5.10（11/3）；FlClash 0.8.99；Clash Party 2.0.3。注意！v2rayNG 這版移除了 allowInsecure 參數，舊的 insecure=1 分享連結不再可靠，自簽證書的節點要換成憑證固定或正規證書。",
+   "go": null,
+   "src": [
+    {
+     "t": "v2rayNG releases",
+     "u": "https://github.com/2dust/v2rayNG/releases"
+    },
+    {
+     "t": "clash-verge-rev releases",
+     "u": "https://github.com/clash-verge-rev/clash-verge-rev/releases"
+    }
+   ]
+  },
+  {
+   "id": "cli_neko",
+   "topic": "客戶端",
+   "say": "NekoBox for Android 最後版本是 1.4.2（2026-02），官方說只做輕度維護、不收功能請求；PC 版 NekoRay 停在 2024 年，後繼是 Throne。想用新協議的話，Throne、sing-box 官方客戶端或 mihomo 系會比較安心。",
+   "go": null,
+   "src": [
+    {
+     "t": "NekoBoxForAndroid releases",
+     "u": "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases"
+    },
+    {
+     "t": "Throne releases",
+     "u": "https://github.com/throneproj/Throne/releases"
+    }
+   ]
+  },
+  {
+   "id": "cli_core",
+   "topic": "客戶端",
+   "say": "核心更新：mihomo v1.19.30（8/16）新增 AmneziaWG 3.0/3.1；v1.19.29 加入 ShadowQUIC、shadowtls 於多協議。Xray v26.10.31 是緊急更新，預設關掉 MPTCP。",
+   "go": "amneziawg",
+   "src": [
+    {
+     "t": "mihomo releases",
+     "u": "https://github.com/MetaCubeX/mihomo/releases"
+    },
+    {
+     "t": "Xray-core releases",
+     "u": "https://github.com/XTLS/Xray-core/releases"
+    }
+   ]
+  },
+  {
+   "id": "leak",
+   "topic": "洩露資料",
+   "say": "2025 年 9 月 Geedge Networks（吉迪網絡）約 500GB+ 文件外洩。公開分析指出：能做 DPI 與逐用戶追蹤（含 VPN 使用者）、回溯檢查某人是否用過 VPN、手機定位與限速。USENIX 2026 對原始碼的分析說，規則從 IP 封鎖到位元組特徵都有，連線可被 drop/RST/導向/限速/竄改。另外：洩露資料不含可直接部署的完整黑名單。",
+   "go": null,
+   "src": [
+    {
+     "t": "InterSecLab 報告",
+     "u": "https://interseclab.org/"
+    },
+    {
+     "t": "gfw.report",
+     "u": "https://gfw.report/"
+    },
+    {
+     "t": "FOCI 2026：Geedge Cases",
+     "u": "https://petsymposium.org/foci/2026/foci-2026-0006.php"
+    }
+   ]
+  },
+  {
+   "id": "leak_lesson",
+   "topic": "洩露啟示",
+   "say": "給我們的啟示（我的推論）：別只靠一招；準備多協議＋多端口＋可輪換的 IP；假設營運商能回溯你的連線歷史；偽造 SNI 的把戲可能被盯上（MESA 任務清單有『識別偽造 SNI』的研發項目，部署與否未證實）。",
+   "go": null,
+   "src": [
+    {
+     "t": "Lantern 整理：MESA 洩露",
+     "u": "https://corpus.lantern.io/papers/2025-geedge-mesa-leak/"
+    }
+   ]
+  },
+  {
+   "id": "privacy1",
+   "topic": "實名網絡",
+   "say": "實名網絡下可被看到的資料：連線時間、來源/目的 IP、流量大小、DNS 查詢、TLS 握手裡的 SNI（ECH 在中國難以成立，因為 ESNI 自 2020 年被直接丟包，加密 DNS 也被針對）。法規上，網絡日誌至少保存 60 天（公安部82號令）、《網絡安全法》要求日誌不少於六個月與實名。這不是法律意見。",
+   "go": null,
+   "src": [
+    {
+     "t": "gfw.report（ESNI 封鎖與 GFW 研究）",
+     "u": "https://gfw.report/"
+    }
+   ]
+  },
+  {
+   "id": "privacy2",
+   "topic": "保護自己",
+   "say": "自保清單：① DNS 一定走 fake-ip＋遠端解析（我給的 mihomo.yaml 已設好）；② 關閉 IPv6、檢查 WebRTC 洩漏；③ 避免異常大流量長時間單連線；④ 工作機與私人機分開、手機與電腦都做全盤加密；⑤ 入境前備份後登出雲端、必要時用旅行專用機；⑥ 漫遊 SIM 會經家鄉營運商出口（網友報告，證據等級低）。",
+   "go": null,
+   "src": [
+    {
+     "t": "EFF：邊境設備指引",
+     "u": "https://www.eff.org/issues/border-searches"
+    }
+   ]
+  },
+  {
+   "id": "stab",
+   "topic": "今日穩定性",
+   "say": "今天的穩定性變化：資料還是第一批種子，所以沒有升降箭頭；有一手來源的只有『QUIC 以網域為單位被封』。我沒找到 Reality 在中國被專門針對的可靠報告，所以 Reality 暫時排第一，但請記得：這是推論，不是實測。",
+   "go": "reality-vision",
+   "src": [
+    {
+     "t": "Xray-core #5332",
+     "u": "https://github.com/XTLS/Xray-core/issues/5332"
+    }
+   ]
+  }
+ ],
+ "gfw_updates": [
+  {
+   "d": "2024-04-07",
+   "t": "GFW 開始對 QUIC 做 SNI 封鎖（論文）；net4people #468 作者說 2025-01 才注意到，兩者起算時間不同",
+   "affects": [
+    "hysteria2-salamander",
+    "tuic-v5",
+    "juicity",
+    "shadowquic"
+   ],
+   "region": "全國",
+   "src": "https://www.usenix.org/conference/usenixsecurity25/presentation/zohaib"
+  },
+  {
+   "d": "2025-03",
+   "t": "UPB 量測：QUIC SNI 殘留封鎖約 3 分鐘、只影響上行、無 SNI 連線不受影響",
+   "affects": [
+    "shadowquic",
+    "juicity",
+    "tuic-v5",
+    "hysteria2-salamander"
+   ],
+   "region": "全國（自一台中國伺服器量測）",
+   "src": "https://upb-syssec.github.io/blog/2025/quic-china"
+  },
+  {
+   "d": "2025-04-04",
+   "t": "Tor 論壇回報：obfs4 全封、meek-azure 與 Snowflake 無法使用、webtunnel 數分鐘至數小時被封（未註明省份/營運商）",
+   "affects": [],
+   "region": "未註明",
+   "src": "https://forum.torproject.org/t/feedback-from-china-april-2025-increased-gfw-censorship-obfs4-meek-snowflake-unusable-webtunnel-connects-but-is-quickly-blocked/18233"
+  },
+  {
+   "d": "2025-05-30",
+   "t": "S&P 2025 研究（RFA 報導）：河南省有獨立 SNI/HTTP Host 防火牆，自 2023-08 起，封鎖約 420 萬網域",
+   "affects": [],
+   "region": "河南",
+   "src": "https://chinadigitaltimes.net/2025/05/henan-develops-its-own-regional-great-firewall-adding-layers-to-chinas-censorship/"
+  },
+  {
+   "d": "2025-08-20",
+   "t": "約 74 分鐘（北京時間 00:34–01:48）對 TCP 443 無條件注入 RST+ACK，22/80/444/8443 不受影響；注入器指紋與已知 GFW 不符",
+   "affects": [
+    "reality-vision",
+    "xhttp-reality",
+    "reality-grpc",
+    "trojan-reality",
+    "anytls",
+    "naiveproxy",
+    "httpupgrade-tls",
+    "xhttp-cdn"
+   ],
+   "region": "全國",
+   "src": "https://gfw.report/"
+  },
+  {
+   "d": "2025-09-11",
+   "t": "Geedge Networks／MESA 約 500–600GB、10 萬+ 文件外洩",
+   "affects": [],
+   "region": "含新疆、福建、江蘇的省級部署（InterSecLab）",
+   "src": "https://interseclab.org/"
+  },
+  {
+   "d": "2026-11-17（標題）",
+   "t": "net4people #689：「Forged packet injection against QUIC SNI x.com, China」——只取得標題，細節未證實",
+   "affects": [
+    "hysteria2-salamander",
+    "tuic-v5"
+   ],
+   "region": "未證實",
+   "src": "https://github.com/net4people/bbs/issues/689"
+  }
+ ],
+ "no_source_notice": "本研究沒有找到可引用來源的項目（不編造）：2025–26 Shadowsocks 偵測升級、Reality/TLS 指紋封鎖、UDP 限速、各營運商/省份差異、國慶/兩會等敏感時期的變化。",
+ "leak": {
+  "summary": "Geedge Networks（吉迪網絡）洩露揭示：DPI＋逐用戶追蹤（含 VPN 用戶）、回溯 VPN 使用、手機定位與限速、省級部署（新疆、福建、江蘇）；巴基斯坦部署把網站訪問與 SIM（NADRA 資料庫）關聯（注意：這是巴基斯坦系統，不等於中國能力）；USENIX 2026 原始碼分析：規則引擎＋動作含 drop/RST/導向/限速/竄改，簽名針對 VPN/Psiphon/Tor；FOCI 2026：被審查網域不少不在 Tranco/Citizen Lab 清單，洩露內容沒有可直接部署的完整黑名單。",
+  "lessons": [
+   "不要只靠一種協議或一種端口",
+   "準備可輪換的 IP 與多個備援",
+   "假設營運商能回溯連線歷史",
+   "偽造 SNI 可能是被盯上的特徵（推論）"
+  ],
+  "src": [
+   {
+    "t": "InterSecLab",
+    "u": "https://interseclab.org/"
+   },
+   {
+    "t": "gfw.report",
+    "u": "https://gfw.report/"
+   },
+   {
+    "t": "FOCI 2026",
+    "u": "https://petsymposium.org/foci/2026/foci-2026-0006.php"
+   }
+  ]
+ },
+ "privacy": {
+  "visible": [
+   "連線時間、來源與目的 IP、流量大小與時長",
+   "DNS 查詢（明文 DNS 全可見；中國針對 Cloudflare 等加密 DNS）",
+   "TLS 握手的 SNI（ESNI 自 2020 起被丟包，ECH 難成立）",
+   "手機實名與 SIM 關聯、設備端 App 權限（反詐 App 被報導會標記訪問境外網站，環球時報否認，未完全證實）"
+  ],
+  "law": [
+   "公安部82號令第13條：記錄備份至少 60 天",
+   "網絡安全法第21條：日誌不少於六個月；第24條實名；第28條配合公安國安",
+   "反詐法第9–11條：電話實名與辦卡數量限制",
+   "個人案例多引用《國際聯網管理暫行規定》：警告、最高 15000 元罰款、沒收違法所得（例：安康楊某 500 元，2020；韶關朱某 1000 元，2018）"
+  ],
+  "defence": [
+   "DNS：fake-ip＋遠端解析，避免明文查詢（本站 mihomo.yaml 已設定）",
+   "關閉 IPv6；檢查 WebRTC 洩漏",
+   "避免異常大流量、長時間單一連線",
+   "多協議多端口備援，IP 輪換",
+   "工作機/私人機分開；全盤加密；強密碼；入境前登出雲端、必要時旅行專用機",
+   "遇設備檢查：這是法律與人身風險，請先評估，必要時不攜帶敏感資料"
+  ],
+  "note": "這不是法律意見。未找到針對外國人單純使用 VPN 被處罰的案例（不代表沒有風險）。"
+ },
+ "timeline": [
+  {
+   "d": "2026-11-03",
+   "t": "Clash Verge Rev v2.5.10：僅修 bug（GLOBAL 組缺失、DNS 覆寫開關等）",
+   "src": "https://github.com/clash-verge-rev/clash-verge-rev/releases"
+  },
+  {
+   "d": "2026-11-01",
+   "t": "v2rayNG 2.3.15：Compose 介面、v2rayn:// 匯入、Xray v26.10.31、移除 allowInsecure",
+   "src": "https://github.com/2dust/v2rayNG/releases"
+  },
+  {
+   "d": "2026-10-31",
+   "t": "Xray v26.10.31 緊急更新：預設停用 MPTCP（Linux 核心 IPv4 MPTCP 漏洞）",
+   "src": "https://github.com/XTLS/Xray-core/releases"
+  },
+  {
+   "d": "2026-10-24",
+   "t": "sing-box 1.14.4 Latest（年份依資產推測）",
+   "src": "https://github.com/SagerNet/sing-box/releases"
+  },
+  {
+   "d": "2026-10-05",
+   "t": "Hysteria app/v2.13.0（年份依資產時間戳推定）",
+   "src": "https://github.com/apernet/hysteria/releases"
+  },
+  {
+   "d": "2026-09-29",
+   "t": "Throne 1.3.2（年份依資產推定）：1.3.0 起新增 Masque、Snell、TrustTunnel 改進；1.2.2 起新增 AmneziaWG",
+   "src": "https://github.com/throneproj/Throne/releases"
+  },
+  {
+   "d": "2026-08-16",
+   "t": "mihomo v1.19.30：AmneziaWG v3.0/3.1、MASQUE 等",
+   "src": "https://github.com/MetaCubeX/mihomo/releases"
+  },
+  {
+   "d": "2026-02-09",
+   "t": "NekoBox for Android 1.4.2（sing-box 1.12.19-neko-1），官方稱輕度維護",
+   "src": "https://github.com/MatsuriDayo/NekoBoxForAndroid/releases"
+  }
+ ],
+ "new_repos": [
+  {
+   "name": "SUDOKU-ASCII/sudoku",
+   "why": "2025-10 起的新專案；針對全加密流量啟發式與主動探測",
+   "go": "sudoku",
+   "url": "https://github.com/SUDOKU-ASCII/sudoku"
+  },
+  {
+   "name": "TrustTunnel/TrustTunnel",
+   "why": "HTTP/2/QUIC VPN；Throne 已支援",
+   "go": "trusttunnel",
+   "url": "https://github.com/TrustTunnel/TrustTunnel"
+  },
+  {
+   "name": "spongebob888/shadowquic",
+   "why": "JLS 偽裝任意 SNI 的 QUIC 代理；mihomo 1.19.29 已加入",
+   "go": "shadowquic",
+   "url": "https://github.com/spongebob888/shadowquic"
+  },
+  {
+   "name": "anytls/anytls-go",
+   "why": "針對 TLS-in-TLS 的新協議，sing-box ≥1.12 與 mihomo 支援",
+   "go": "anytls",
+   "url": "https://github.com/anytls/anytls-go"
+  }
+ ],
+ "limits": "第一批種子資料受工具限制（GitHub API 在研究階段不可用，只能讀網頁），各 repo 的 release 日期年份有些由資產時間戳推定，已在資料中標注。"
+}

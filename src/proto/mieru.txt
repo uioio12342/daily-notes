@@ -1,0 +1,47 @@
+#@meta {"id":"mieru","name":"Mieru（謎）","dir":"mieru","udp":false,"domain":false,"hop":false,"sni":"","port":8964,"qr":{"nekobox":true},"conf":"best-effort"}
+#@server
+apt_deps; check_port "$PORT"
+info "從官方 enfein/mieru release 安裝 mita（deb）"
+URL=$(gh_asset_url enfein/mieru "^mita_.*_${ARCH}\\.deb$"); [ -n "$URL" ] || die "找不到 mita deb 資產"
+curl -fsSL "$URL" -o /tmp/mita.deb
+dpkg -i /tmp/mita.deb >/dev/null; rm -f /tmp/mita.deb
+USERN=u$(rand_hex 3); PW=$(rand_hex 16)
+cat > /tmp/mita-server.json <<JSON
+{
+  "portBindings": [{"port": $PORT, "protocol": "TCP"}],
+  "users": [{"name": "$USERN", "password": "$PW"}],
+  "loggingLevel": "INFO",
+  "mtu": 1400
+}
+JSON
+systemctl enable --now mita >/dev/null 2>&1 || true; sleep 2
+mita apply config /tmp/mita-server.json
+mita start || true
+sleep 1; mita status || true
+open_fw tcp "$PORT"
+#@uninstall
+mita stop 2>/dev/null || true
+systemctl disable --now mita 2>/dev/null || true
+dpkg -r mita 2>/dev/null || true
+#@fw tcp @@PORT@@
+#@v2rayng
+不支援：v2rayNG 沒有 Mieru。請用 mieru 官方客戶端、NekoBox（需 mieru 插件）或 mihomo 系客戶端。
+#@nekobox
+mierus://{{USERN}}:{{PW}}@{{HOST}}?port={{PORT}}&protocol=TCP&profile={{NAME}}&multiplexing=MULTIPLEXING_LOW&mtu=1400
+需安裝 NekoBox 的 Mieru 插件。此 mierus:// 格式依 mieru 官方文件印象整理，NekoBox 匯入未證實。
+官方 mieru 客戶端 config（mieru apply config 檔案.json）：
+{"profiles":[{"profileName":"{{NAME}}","user":{"name":"{{USERN}}","password":"{{PW}}"},"servers":[{"ipAddress":"{{HOST}}","portBindings":[{"port":{{PORT}},"protocol":"TCP"}]}],"mtu":1400,"multiplexing":{"level":"MULTIPLEXING_LOW"}}],"activeProfile":"{{NAME}}","rpcPort":8964,"socks5Port":1080,"loggingLevel":"INFO"}
+#@mihomo
+- name: {{NAME}}
+  type: mieru
+  server: {{HOST}}
+  port: {{PORT}}
+  transport: TCP
+  username: "{{USERN}}"
+  password: "{{PW}}"
+  multiplexing: MULTIPLEXING_LOW
+#@singbox
+不支援：官方 sing-box 沒有 Mieru 出站。請用 mieru 官方客戶端或 mihomo 系。
+#@tips
+Mieru 不用 TLS、不需網域；XChaCha20-Poly1305，隨機 padding 與重放偵測。屬「全加密」路線，面對 2021 年起 GFW 的全加密流量啟發式（可列印字元比例）需自行實測。
+伺服器端 mita 欄位依官方文件整理；若版本改欄位，mita apply 會報錯並顯示原因。

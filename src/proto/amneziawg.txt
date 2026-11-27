@@ -1,0 +1,100 @@
+#@meta {"id":"amneziawg","name":"AmneziaWG","dir":"amneziawg","udp":true,"domain":false,"hop":false,"sni":"","port":51820,"qr":{"nekobox":true},"conf":"unverified"}
+#@server
+apt_deps; check_port "$PORT"
+[ "${ID}" = ubuntu ] || die "AmneziaWG 官方 PPA 腳本僅支援 Ubuntu；Debian 請改用 Amnezia 官方文件手動安裝"
+warn "AmneziaWG 設定參數依官方文件整理，未實機驗證；內核模組（dkms）安裝可能需數分鐘"
+apt-get install -y --no-install-recommends software-properties-common gnupg "linux-headers-$(uname -r)" >/dev/null
+add-apt-repository -y ppa:amnezia/ppa >/dev/null
+apt-get update -y >/dev/null
+apt-get install -y amneziawg >/dev/null
+command -v awg >/dev/null || die "amneziawg 安裝失敗"
+mkdir -p /etc/amnezia/amneziawg; umask 077
+SPRIV=$(awg genkey); SPUB=$(printf '%s' "$SPRIV" | awg pubkey)
+CPRIV=$(awg genkey); CPUB=$(printf '%s' "$CPRIV" | awg pubkey)
+PSK=$(awg genpsk)
+JC=4; JMIN=40; JMAX=70
+S1=$(shuf -i 15-100 -n 1); S2=$(shuf -i 101-150 -n 1)
+H1=$(shuf -i 100000000-2000000000 -n 1); H2=$(shuf -i 100000000-2000000000 -n 1)
+H3=$(shuf -i 100000000-2000000000 -n 1); H4=$(shuf -i 100000000-2000000000 -n 1)
+IFACE=$(ip -4 route show default | awk '{print $5; exit}')
+sysctl -w net.ipv4.ip_forward=1 >/dev/null; echo 'net.ipv4.ip_forward=1' > /etc/sysctl.d/99-awg.conf
+cat > /etc/amnezia/amneziawg/awg0.conf <<CONF
+[Interface]
+PrivateKey = $SPRIV
+Address = 10.8.1.1/24
+ListenPort = $PORT
+Jc = $JC
+Jmin = $JMIN
+Jmax = $JMAX
+S1 = $S1
+S2 = $S2
+H1 = $H1
+H2 = $H2
+H3 = $H3
+H4 = $H4
+PostUp = iptables -t nat -A POSTROUTING -s 10.8.1.0/24 -o $IFACE -j MASQUERADE; iptables -A FORWARD -i awg0 -j ACCEPT; iptables -A FORWARD -o awg0 -j ACCEPT
+PostDown = iptables -t nat -D POSTROUTING -s 10.8.1.0/24 -o $IFACE -j MASQUERADE; iptables -D FORWARD -i awg0 -j ACCEPT; iptables -D FORWARD -o awg0 -j ACCEPT
+
+[Peer]
+PublicKey = $CPUB
+PresharedKey = $PSK
+AllowedIPs = 10.8.1.2/32
+CONF
+systemctl enable --now awg-quick@awg0 >/dev/null 2>&1 || die "awg-quick@awg0 啟動失敗（內核模組沒載入？reboot 後再試）"
+open_fw udp "$PORT"
+#@uninstall
+systemctl disable --now awg-quick@awg0 2>/dev/null || true
+apt-get purge -y amneziawg || true
+rm -rf /etc/amnezia /etc/sysctl.d/99-awg.conf
+#@fw udp @@PORT@@
+#@v2rayng
+不支援：v2rayNG 只支援標準 WireGuard，不支援 AmneziaWG 參數。請用 AmneziaVPN / Throne（≥1.2.2）/ mihomo ≥1.19.30 系。
+#@nekobox
+AmneziaWG 設定檔（.conf，可匯入 AmneziaVPN / Throne；NekoBox 支援未證實）：
+[Interface]
+PrivateKey = {{CPRIV}}
+Address = 10.8.1.2/32
+DNS = 1.1.1.1
+Jc = {{JC}}
+Jmin = {{JMIN}}
+Jmax = {{JMAX}}
+S1 = {{S1}}
+S2 = {{S2}}
+H1 = {{H1}}
+H2 = {{H2}}
+H3 = {{H3}}
+H4 = {{H4}}
+
+[Peer]
+PublicKey = {{SPUB}}
+PresharedKey = {{PSK}}
+Endpoint = {{HOST}}:{{PORT}}
+AllowedIPs = 0.0.0.0/0
+PersistentKeepalive = 25
+#@mihomo
+# amnezia-wg-option 欄位名依 mihomo v1.19.30 說明整理，未能驗證；老核心不支援
+- name: {{NAME}}
+  type: wireguard
+  server: {{HOST}}
+  port: {{PORT}}
+  ip: 10.8.1.2
+  private-key: "{{CPRIV}}"
+  public-key: "{{SPUB}}"
+  pre-shared-key: "{{PSK}}"
+  udp: true
+  mtu: 1280
+  amnezia-wg-option:
+    jc: {{JC}}
+    jmin: {{JMIN}}
+    jmax: {{JMAX}}
+    s1: {{S1}}
+    s2: {{S2}}
+    h1: {{H1}}
+    h2: {{H2}}
+    h3: {{H3}}
+    h4: {{H4}}
+#@singbox
+不支援：官方 sing-box 沒有 AmneziaWG。
+#@tips
+AmneziaWG 針對 WireGuard 固定握手簽名（DPI）：垃圾封包 Jc/Jmin/Jmax、padding S1/S2、替換訊息類型 H1–H4。
+UDP；無中國實測，有效性未證實。PostUp 用 iptables 做 NAT，不改動既有防火牆規則。

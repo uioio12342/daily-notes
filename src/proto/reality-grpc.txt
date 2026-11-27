@@ -1,0 +1,51 @@
+#@meta {"id":"reality-grpc","name":"VLESS + gRPC + Reality","dir":"reality-grpc","udp":false,"domain":false,"hop":false,"sni":"www.microsoft.com","port":443,"qr":{"v2rayng":true,"nekobox":true},"conf":"verified"}
+#@server
+apt_deps; check_port "$PORT"; check_reality_target "$SNI"
+install_xray
+UUID=$(uuid); xray_keys; SID=$(rand_hex 8); GSVC=$(rand_hex 4)
+xray_apply <<JSON
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [{
+    "listen": "0.0.0.0", "port": $PORT, "protocol": "vless",
+    "settings": {"clients": [{"id": "$UUID"}], "decryption": "none"},
+    "streamSettings": {
+      "network": "grpc", "security": "reality",
+      "grpcSettings": {"serviceName": "$GSVC"},
+      "realitySettings": {"dest": "$SNI:443", "serverNames": ["$SNI"], "privateKey": "$PRIV", "shortIds": ["$SID"]}
+    },
+    "sniffing": {"enabled": true, "destOverride": ["http", "tls", "quic"]}
+  }],
+  "outbounds": [{"protocol": "freedom", "tag": "direct"}, {"protocol": "blackhole", "tag": "block"}]
+}
+JSON
+open_fw tcp "$PORT"
+#@uninstall
+systemctl disable --now xray 2>/dev/null || true
+bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ remove --purge || true
+#@fw tcp @@PORT@@
+#@v2rayng
+vless://{{UUID}}@{{HOST}}:{{PORT}}?encryption=none&security=reality&sni={{SNI}}&fp=chrome&pbk={{PBK}}&sid={{SID}}&type=grpc&serviceName={{GSVC}}&mode=gun#{{NAME}}
+#@nekobox
+vless://{{UUID}}@{{HOST}}:{{PORT}}?encryption=none&security=reality&sni={{SNI}}&fp=chrome&pbk={{PBK}}&sid={{SID}}&type=grpc&serviceName={{GSVC}}&mode=gun#{{NAME}}
+#@mihomo
+- name: {{NAME}}
+  type: vless
+  server: {{HOST}}
+  port: {{PORT}}
+  uuid: {{UUID}}
+  network: grpc
+  udp: true
+  tls: true
+  servername: {{SNI}}
+  client-fingerprint: chrome
+  reality-opts:
+    public-key: "{{PBK}}"
+    short-id: "{{SID}}"
+  grpc-opts:
+    grpc-service-name: {{GSVC}}
+#@singbox
+[{"type":"vless","tag":"proxy","server":"{{HOST}}","server_port":{{PORT}},"uuid":"{{UUID}}","packet_encoding":"xudp","transport":{"type":"grpc","service_name":"{{GSVC}}"},"tls":{"enabled":true,"server_name":"{{SNI}}","utls":{"enabled":true,"fingerprint":"chrome"},"reality":{"enabled":true,"public_key":"{{PBK}}","short_id":"{{SID}}"}}}]
+#@tips
+gRPC 傳輸把流量拆成 HTTP/2 流，改變長度/時序分佈；Reality 提供真實 TLS 握手外觀。Xray 維護者表示 gRPC 標頭僅是偽裝。
+不含 Vision flow（gRPC 不能搭 Vision）。

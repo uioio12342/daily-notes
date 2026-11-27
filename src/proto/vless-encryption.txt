@@ -1,0 +1,45 @@
+#@meta {"id":"vless-encryption","name":"VLESS Encryption（ML-KEM-768 抗量子）","dir":"vless-encryption","udp":false,"domain":false,"hop":false,"sni":"www.microsoft.com","port":8443,"qr":{"v2rayng":true},"conf":"best-effort"}
+#@server
+apt_deps; check_port "$PORT"
+install_xray
+UUID=$(uuid)
+VE=$(xray vlessenc 2>&1) || die "此 Xray 版本沒有 vlessenc 指令（需 ≥ v25.9.5）"
+DEC=$(printf '%s\n' "$VE" | awk '/ML-KEM-768/{f=1} f && /"decryption"/{print; exit}' | sed -E 's/.*"decryption"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')
+ENC=$(printf '%s\n' "$VE" | awk '/ML-KEM-768/{f=1} f && /"encryption"/{print; exit}' | sed -E 's/.*"encryption"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')
+[ -n "$DEC" ] && [ -n "$ENC" ] || die "無法解析 xray vlessenc 輸出，請手動執行 xray vlessenc 查看：$VE"
+xray_apply <<JSON
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [{
+    "listen": "0.0.0.0", "port": $PORT, "protocol": "vless",
+    "settings": {"clients": [{"id": "$UUID"}], "decryption": "$DEC"},
+    "streamSettings": {"network": "tcp"},
+    "sniffing": {"enabled": true, "destOverride": ["http", "tls", "quic"]}
+  }],
+  "outbounds": [{"protocol": "freedom", "tag": "direct"}, {"protocol": "blackhole", "tag": "block"}]
+}
+JSON
+open_fw tcp "$PORT"
+#@uninstall
+systemctl disable --now xray 2>/dev/null || true
+bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ remove --purge || true
+#@fw tcp @@PORT@@
+#@v2rayng
+vless://{{UUID}}@{{HOST}}:{{PORT}}?encryption={{ENC}}&security=none&type=tcp&headerType=none#{{NAME}}
+#@nekobox
+不支援：sing-box 核心沒有 VLESS Encryption。請用 v2rayNG（需含 Xray ≥ v25.9.5 的新版）或 mihomo 系客戶端。
+#@mihomo
+- name: {{NAME}}
+  type: vless
+  server: {{HOST}}
+  port: {{PORT}}
+  uuid: {{UUID}}
+  network: tcp
+  udp: true
+  tls: false
+  encryption: "{{ENC}}"
+#@singbox
+不支援：sing-box 沒有 VLESS Encryption。
+#@tips
+VLESS Encryption 是「加密層」不是「偽裝層」：沒有 TLS 外觀，單用可能落入全加密流量啟發式（2021 起 GFW 規則）。建議作為備援或搭配 CDN/XHTTP 使用。
+xray vlessenc 的輸出格式本工具未能實機驗證，腳本解析失敗會明確報錯。

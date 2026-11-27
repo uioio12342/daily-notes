@@ -1,0 +1,54 @@
+#@meta {"id":"xhttp-cdn","name":"XHTTP + TLS（走 Cloudflare CDN）","dir":"xhttp-cdn","udp":false,"domain":true,"hop":false,"sni":"","port":443,"qr":{"v2rayng":true},"conf":"best-effort","hostIsDomain":true}
+#@server
+apt_deps; check_port "$PORT"
+case "$PORT" in 443|2053|2083|2087|2096|8443) ;; *) warn "Cloudflare 只代理 HTTPS 端口 443/2053/2083/2087/2096/8443，目前端口 $PORT 經 CDN 會連不上" ;; esac
+install_xray
+UUID=$(uuid); XPATH=$(rand_hex 4)
+get_cert "$DOMAIN" /usr/local/etc/xray/cert xray
+xray_apply <<JSON
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [{
+    "listen": "0.0.0.0", "port": $PORT, "protocol": "vless",
+    "settings": {"clients": [{"id": "$UUID"}], "decryption": "none"},
+    "streamSettings": {
+      "network": "xhttp", "security": "tls",
+      "xhttpSettings": {"path": "/$XPATH", "mode": "auto"},
+      "tlsSettings": {"alpn": ["h2", "http/1.1"], "certificates": [{"certificateFile": "/usr/local/etc/xray/cert/cert.pem", "keyFile": "/usr/local/etc/xray/cert/key.pem"}]}
+    },
+    "sniffing": {"enabled": true, "destOverride": ["http", "tls", "quic"]}
+  }],
+  "outbounds": [{"protocol": "freedom", "tag": "direct"}, {"protocol": "blackhole", "tag": "block"}]
+}
+JSON
+open_fw tcp "$PORT"
+warn "憑證申請完成後，到 Cloudflare 把該網域的小橘雲打開（Proxied），SSL/TLS 模式選 Full"
+#@uninstall
+systemctl disable --now xray 2>/dev/null || true
+bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ remove --purge || true
+#@fw tcp @@PORT@@
+#@v2rayng
+vless://{{UUID}}@{{DOMAIN}}:{{PORT}}?encryption=none&security=tls&sni={{DOMAIN}}&fp=chrome&alpn=h2&type=xhttp&host={{DOMAIN}}&path=%2F{{XPATH}}&mode=auto#{{NAME}}
+#@nekobox
+不支援：NekoBox（sing-box 核心）沒有 XHTTP。請用 v2rayNG / Throne / mihomo 系。
+#@mihomo
+- name: {{NAME}}
+  type: vless
+  server: {{DOMAIN}}
+  port: {{PORT}}
+  uuid: {{UUID}}
+  network: xhttp
+  udp: true
+  tls: true
+  servername: {{DOMAIN}}
+  client-fingerprint: chrome
+  alpn: [h2]
+  xhttp-opts:
+    path: /{{XPATH}}
+    host: {{DOMAIN}}
+    mode: auto
+#@singbox
+不支援：sing-box 沒有 XHTTP。
+#@tips
+流量經 Cloudflare CDN：當 VPS IP 被封時的救命備援。CDN 會緩衝與重組請求，所以速度與穩定性取決於 CF 到中國的線路（通常較慢）。
+Cloudflare 免費方案可用；請遵守其服務條款。HOST 使用網域而非 IP。

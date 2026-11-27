@@ -1,0 +1,39 @@
+#@meta {"id":"naiveproxy","name":"NaiveProxy","dir":"naiveproxy","udp":false,"domain":true,"hop":false,"sni":"","port":443,"qr":{"nekobox":true},"conf":"best-effort"}
+#@server
+apt_deps; check_port "$PORT"
+install_singbox
+USERN=u$(rand_hex 3); PW=$(rand_hex 16)
+get_cert "$DOMAIN" /etc/sing-box/cert sing-box
+sb_apply <<JSON
+{
+  "log": {"level": "warn"},
+  "inbounds": [{
+    "type": "naive", "tag": "naive-in", "listen": "::", "listen_port": $PORT, "network": "tcp",
+    "users": [{"username": "$USERN", "password": "$PW"}],
+    "tls": {"enabled": true, "server_name": "$DOMAIN",
+            "certificate_path": "/etc/sing-box/cert/cert.pem", "key_path": "/etc/sing-box/cert/key.pem"}
+  }],
+  "outbounds": [{"type": "direct", "tag": "direct"}]
+}
+JSON
+open_fw tcp "$PORT"
+#@uninstall
+systemctl disable --now sing-box 2>/dev/null || true
+apt-get purge -y sing-box || true
+rm -rf /etc/sing-box
+#@fw tcp @@PORT@@
+#@v2rayng
+不支援：v2rayNG 沒有 NaiveProxy。請用 NaiveProxy 官方客戶端（github.com/klzgrad/naiveproxy）或 NekoBox 的 naive 插件。
+#@nekobox
+naive+https://{{USERN}}:{{PW}}@{{HOST}}:{{PORT}}#{{NAME}}
+需安裝 NekoBox 的 NaiveProxy 插件（NekoBox 內「插件」→ 官方 Naive plugin）。此連結格式為社群慣例，未證實 NekoBox 原生匯入；失敗請手動填欄位。
+NaiveProxy 官方客戶端 config.json：
+{"listen":"socks://127.0.0.1:1080","proxy":"https://{{USERN}}:{{PW}}@{{DOMAIN}}:{{PORT}}"}
+#@mihomo
+不支援：mihomo 沒有 NaiveProxy 出站（官方 wiki 索引未列）。請用 NaiveProxy 官方客戶端或 sing-box（需含 libcronet 的版本）。
+#@singbox
+[{"type":"naive","tag":"proxy","server":"{{HOST}}","server_port":{{PORT}},"username":"{{USERN}}","password":"{{PW}}","tls":{"enabled":true,"server_name":"{{DOMAIN}}"}}]
+#@tips
+NaiveProxy 用 Chromium 網路堆疊，TLS 指紋與真實 Chrome 相同；針對流量分類、TLS 指紋、長度分析（padding）。
+本腳本用 sing-box 的 naive inbound（sing-box ≥ 1.13）。官方原版服務端是 Caddy forwardproxy(naive 分支)，需 xcaddy 自行編譯，較重。
+sing-box 的 naive 出站需 libcronet，官方 sing-box 客戶端部分平台才有。
