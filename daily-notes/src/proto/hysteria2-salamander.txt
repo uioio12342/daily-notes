@@ -1,0 +1,72 @@
+#@meta {"id":"hysteria2-salamander","name":"Hysteria2 + Salamander（可端口跳躍）","dir":"hysteria2","udp":true,"domain":true,"hop":true,"sni":"","port":443,"qr":{"v2rayng":true,"nekobox":true},"conf":"verified"}
+#@server
+apt_deps; check_port "$PORT"
+apt-get install -y --no-install-recommends iptables >/dev/null
+info "用官方安裝腳本 get.hy2.sh 安裝 Hysteria 2"
+bash <(curl -fsSL https://get.hy2.sh/)
+PW=$(rand_hex 16); OBFS=$(rand_hex 12)
+get_cert "$DOMAIN" /etc/hysteria/cert hysteria-server.service
+cat > /etc/hysteria/config.yaml <<YAML
+listen: :$PORT
+tls:
+  cert: /etc/hysteria/cert/cert.pem
+  key: /etc/hysteria/cert/key.pem
+auth:
+  type: password
+  password: $PW
+obfs:
+  type: salamander
+  salamander:
+    password: $OBFS
+masquerade:
+  type: proxy
+  proxy:
+    url: https://www.bing.com/
+    rewriteHost: true
+YAML
+# 端口跳躍：把 UDP $HOP 範圍轉到監聽端口（官方文件的 iptables REDIRECT 做法）
+cat > /etc/systemd/system/hy2-hop.service <<UNIT
+[Unit]
+Description=Hysteria2 port hopping redirect
+After=network-online.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/sbin/iptables -t nat -A PREROUTING -p udp --dport ${HOP/-/:} -j REDIRECT --to-ports $PORT
+ExecStop=/sbin/iptables -t nat -D PREROUTING -p udp --dport ${HOP/-/:} -j REDIRECT --to-ports $PORT
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload; systemctl enable --now hy2-hop >/dev/null 2>&1 || warn "端口跳躍規則未能啟用（可忽略，仍可用單端口）"
+systemctl enable hysteria-server.service >/dev/null 2>&1 || true
+systemctl restart hysteria-server.service; sleep 1
+systemctl is-active --quiet hysteria-server.service || { journalctl -u hysteria-server -n 25 --no-pager || true; die "hysteria-server 啟動失敗"; }
+open_fw udp "$PORT"; open_fw udp "${HOP/-/:}"
+#@uninstall
+systemctl disable --now hy2-hop hysteria-server.service 2>/dev/null || true
+rm -f /etc/systemd/system/hy2-hop.service
+bash <(curl -fsSL https://get.hy2.sh/) --remove || true
+rm -rf /etc/hysteria
+#@fw udp @@PORT@@
+#@v2rayng
+hysteria2://{{PW}}@{{HOST}}:{{PORT}}/?sni={{DOMAIN}}&obfs=salamander&obfs-password={{OBFS}}&mport={{HOP}}#{{NAME}}
+#@nekobox
+hysteria2://{{PW}}@{{HOST}}:{{PORT}}/?sni={{DOMAIN}}&obfs=salamander&obfs-password={{OBFS}}&mport={{HOP}}#{{NAME}}
+#@mihomo
+- name: {{NAME}}
+  type: hysteria2
+  server: {{HOST}}
+  port: {{PORT}}
+  ports: {{HOP}}
+  hop-interval: 30
+  password: "{{PW}}"
+  obfs: salamander
+  obfs-password: "{{OBFS}}"
+  sni: {{DOMAIN}}
+  alpn: [h3]
+#@singbox
+[{"type":"hysteria2","tag":"proxy","server":"{{HOST}}","server_port":{{PORT}},"server_ports":["{{HOPC}}"],"hop_interval":"30s","password":"{{PW}}","obfs":{"type":"salamander","password":"{{OBFS}}"},"tls":{"enabled":true,"server_name":"{{DOMAIN}}","alpn":["h3"]}}]
+#@tips
+GFW 自 2024-04 起對 QUIC SNI 做封鎖（USENIX Security 2025），UDP 結構性有風險；Hysteria 已加入 SNI 分片等對策。
+UDP 協議：雲服務商安全組要放行 UDP 的主端口與跳躍範圍。
+需要網域（憑證用 Let's Encrypt standalone）：先把 A 記錄解析到 VPS，Cloudflare 關閉小橘雲。

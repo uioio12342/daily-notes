@@ -1,0 +1,52 @@
+#@meta {"id":"sudoku","name":"Sudoku（數獨）","dir":"sudoku","udp":false,"domain":false,"hop":false,"sni":"","port":8443,"qr":{},"conf":"unverified"}
+#@server
+apt_deps; check_port "$PORT"
+warn "Sudoku 為 2025 年底的新專案，本腳本的設定欄位依官方 README 整理但未實機驗證；失敗請看 https://github.com/SUDOKU-ASCII/sudoku"
+gh_install_bin SUDOKU-ASCII/sudoku "linux.*${ARCH_RE}|${ARCH_RE}.*linux" sudoku
+KG=$(sudoku -keygen 2>&1 || true)
+PRIVK=$(printf '%s\n' "$KG" | grep -oE '[0-9a-f]{64,}' | sed -n 1p || true)
+PUBK=$(printf '%s\n' "$KG" | grep -oE '[0-9a-f]{64,}' | sed -n 2p || true)
+if [ -z "$PRIVK" ] || [ -z "$PUBK" ]; then KEY=$(uuid); SKEY=$KEY; else KEY=$PRIVK; SKEY=$PUBK; fi
+mkdir -p /etc/sudoku
+cat > /etc/sudoku/server.json <<JSON
+{
+  "mode": "server",
+  "local_port": $PORT,
+  "fallback_address": "127.0.0.1:80",
+  "key": "$SKEY",
+  "aead": "chacha20-poly1305",
+  "suspicious_action": "fallback",
+  "ascii": "prefer_entropy",
+  "padding_min": 5,
+  "padding_max": 15,
+  "enable_pure_downlink": true
+}
+JSON
+mk_service sudoku "/usr/local/bin/sudoku -c /etc/sudoku/server.json" "Sudoku server"
+open_fw tcp "$PORT"
+#@uninstall
+systemctl disable --now sudoku 2>/dev/null || true
+rm -f /etc/systemd/system/sudoku.service /usr/local/bin/sudoku
+rm -rf /etc/sudoku
+#@fw tcp @@PORT@@
+#@v2rayng
+不支援：v2rayNG 沒有 Sudoku。請用 mihomo 系客戶端（Mihomo > v1.19.21）。
+#@nekobox
+不支援：NekoBox 沒有 Sudoku（未證實）。請用 mihomo 系客戶端或 Sudoku 官方客戶端。
+#@mihomo
+# 欄位依 wiki.metacubex.one 的 sudoku 頁；enable-pure-downlink 必須與伺服器一致
+- name: {{NAME}}
+  type: sudoku
+  server: {{HOST}}
+  port: {{PORT}}
+  key: "{{KEY}}"
+  aead-method: chacha20-poly1305
+  padding-min: 5
+  padding-max: 15
+  table-type: prefer_entropy
+  enable-pure-downlink: true
+#@singbox
+不支援：sing-box 沒有 Sudoku。
+#@tips
+Sudoku 針對 GFW 的全加密流量啟發式（可列印字元比例／熵）與主動探測（可疑連線 fallback 到誘餌服務）。無中國實測回報。
+金鑰規則：若 sudoku -keygen 能解析出兩段金鑰，伺服器用公鑰、客戶端用私鑰；否則兩端共用 UUID。請以實際輸出與官方 README 為準。

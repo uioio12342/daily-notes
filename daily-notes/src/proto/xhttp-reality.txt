@@ -1,0 +1,53 @@
+#@meta {"id":"xhttp-reality","name":"VLESS + XHTTP + Reality","dir":"xhttp-reality","udp":false,"domain":false,"hop":false,"sni":"www.microsoft.com","port":443,"qr":{"v2rayng":true},"conf":"verified"}
+#@server
+apt_deps; check_port "$PORT"; check_reality_target "$SNI"
+install_xray
+UUID=$(uuid); xray_keys; SID=$(rand_hex 8); XPATH=$(rand_hex 4)
+xray_apply <<JSON
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [{
+    "listen": "0.0.0.0", "port": $PORT, "protocol": "vless",
+    "settings": {"clients": [{"id": "$UUID"}], "decryption": "none"},
+    "streamSettings": {
+      "network": "xhttp", "security": "reality",
+      "xhttpSettings": {"path": "/$XPATH", "mode": "auto"},
+      "realitySettings": {"dest": "$SNI:443", "serverNames": ["$SNI"], "privateKey": "$PRIV", "shortIds": ["$SID"]}
+    },
+    "sniffing": {"enabled": true, "destOverride": ["http", "tls", "quic"]}
+  }],
+  "outbounds": [{"protocol": "freedom", "tag": "direct"}, {"protocol": "blackhole", "tag": "block"}]
+}
+JSON
+open_fw tcp "$PORT"
+#@uninstall
+systemctl disable --now xray 2>/dev/null || true
+bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ remove --purge || true
+#@fw tcp @@PORT@@
+#@v2rayng
+vless://{{UUID}}@{{HOST}}:{{PORT}}?encryption=none&security=reality&sni={{SNI}}&fp=chrome&pbk={{PBK}}&sid={{SID}}&type=xhttp&path=%2F{{XPATH}}&mode=auto#{{NAME}}
+#@nekobox
+不支援：NekoBox 用 sing-box 核心，沒有 XHTTP。請改用 v2rayNG，或 Throne（NekoRay 後繼，內建 Xray 核心；未經本工具實測）。
+#@mihomo
+# xhttp-opts 欄位依 mihomo 新版文件（≥1.19.x）；老核心不支援 network: xhttp
+- name: {{NAME}}
+  type: vless
+  server: {{HOST}}
+  port: {{PORT}}
+  uuid: {{UUID}}
+  network: xhttp
+  udp: true
+  tls: true
+  servername: {{SNI}}
+  client-fingerprint: chrome
+  reality-opts:
+    public-key: "{{PBK}}"
+    short-id: "{{SID}}"
+  xhttp-opts:
+    path: /{{XPATH}}
+    mode: auto
+#@singbox
+不支援：sing-box 沒有 XHTTP 傳輸。請改用 Xray 系（v2rayNG / Throne）或 mihomo 系（FlClash / Clash Party / Clash Verge Rev）。
+#@tips
+XHTTP 預設 maxConcurrency=1 會開較多連線，在對連線數敏感的網路需注意（來源：Xray-core #5332 俄羅斯案例）。
+mode=auto 在 Reality 下會自動用 stream-one。

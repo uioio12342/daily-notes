@@ -1,0 +1,39 @@
+#@meta {"id":"ss2022","name":"Shadowsocks-2022（對照組）","dir":"ss2022","udp":false,"domain":false,"hop":false,"sni":"","port":8388,"qr":{"v2rayng":true,"nekobox":true},"conf":"verified"}
+#@server
+apt_deps; check_port "$PORT"
+install_singbox
+SSPW=$(rand_b64 16)
+SSUI=$(printf '%s' "2022-blake3-aes-128-gcm:$SSPW" | base64 -w0 | tr '+/' '-_' | tr -d '=')
+sb_apply <<JSON
+{
+  "log": {"level": "warn"},
+  "inbounds": [{
+    "type": "shadowsocks", "tag": "ss-in", "listen": "::", "listen_port": $PORT,
+    "method": "2022-blake3-aes-128-gcm", "password": "$SSPW", "network": "tcp"
+  }],
+  "outbounds": [{"type": "direct", "tag": "direct"}]
+}
+JSON
+open_fw both "$PORT"
+#@uninstall
+systemctl disable --now sing-box 2>/dev/null || true
+apt-get purge -y sing-box || true
+rm -rf /etc/sing-box
+#@fw tcp @@PORT@@
+#@v2rayng
+ss://{{SSUI}}@{{HOST}}:{{PORT}}#{{NAME}}
+#@nekobox
+ss://{{SSUI}}@{{HOST}}:{{PORT}}#{{NAME}}
+#@mihomo
+- name: {{NAME}}
+  type: ss
+  server: {{HOST}}
+  port: {{PORT}}
+  cipher: 2022-blake3-aes-128-gcm
+  password: "{{SSPW}}"
+  udp: false
+#@singbox
+[{"type":"shadowsocks","tag":"proxy","server":"{{HOST}}","server_port":{{PORT}},"method":"2022-blake3-aes-128-gcm","password":"{{SSPW}}"}]
+#@tips
+全加密、無偽裝，落在 2021 年起 GFW 對全加密流量的啟發式偵測範圍（可列印字元比例 <70% 等）。放在榜上作為對照組，單用不建議。
+本腳本只開 TCP。

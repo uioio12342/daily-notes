@@ -1,0 +1,38 @@
+#@meta {"id":"juicity","name":"Juicity","dir":"juicity","udp":true,"domain":true,"hop":false,"sni":"","port":443,"qr":{},"conf":"best-effort"}
+#@server
+apt_deps; check_port "$PORT"
+gh_install_bin juicity/juicity "linux.*${ARCH_RE}" juicity-server
+TUUID=$(uuid); PW=$(rand_hex 16)
+get_cert "$DOMAIN" /etc/juicity/cert juicity
+mkdir -p /etc/juicity
+cat > /etc/juicity/server.json <<JSON
+{
+  "listen": ":$PORT",
+  "users": {"$TUUID": "$PW"},
+  "certificate": "/etc/juicity/cert/cert.pem",
+  "private_key": "/etc/juicity/cert/key.pem",
+  "congestion_control": "bbr",
+  "disable_outbound_udp443": true,
+  "log_level": "info"
+}
+JSON
+mk_service juicity "/usr/local/bin/juicity-server run -c /etc/juicity/server.json" "Juicity server"
+open_fw udp "$PORT"
+#@uninstall
+systemctl disable --now juicity 2>/dev/null || true
+rm -f /etc/systemd/system/juicity.service /usr/local/bin/juicity-server
+rm -rf /etc/juicity
+#@fw udp @@PORT@@
+#@v2rayng
+不支援：v2rayNG 沒有 Juicity。請用 Juicity 官方客戶端。
+#@nekobox
+juicity://{{TUUID}}:{{PW}}@{{HOST}}:{{PORT}}?congestion_control=bbr&sni={{DOMAIN}}&allow_insecure=0#{{NAME}}
+NekoBox 是否支援 Juicity 未證實；官方客戶端 juicity-client 的 config.json：
+{"listen":":1080","server":"{{HOST}}:{{PORT}}","uuid":"{{TUUID}}","password":"{{PW}}","sni":"{{DOMAIN}}","allow_insecure":false,"congestion_control":"bbr","log_level":"info"}
+#@mihomo
+不支援：mihomo 沒有 Juicity 出站（官方 wiki 索引未列）。
+#@singbox
+不支援：sing-box 已不含 Juicity。請用 Juicity 官方客戶端 juicity-client。
+#@tips
+Juicity 受 TUIC 啟發的 QUIC 代理，授權 AGPL-3.0；專案目前是否仍活躍未證實。QUIC SNI 封鎖風險同 TUIC。
+release 資產命名未能查證，腳本以 linux + 架構正則比對，失敗會明確報錯。
