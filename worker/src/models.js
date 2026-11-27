@@ -11,10 +11,10 @@ export const MODELS = [
   // Workers AI（官方目錄為 slug；@cf/ 前綴為慣例，未逐一證實，失敗時改這裡）
   { id: 'cf:@cf/openai/gpt-oss-120b', label: 'Workers AI · gpt-oss-120b', group: 'free', provider: 'cf' },
   { id: 'cf:@cf/openai/gpt-oss-20b', label: 'Workers AI · gpt-oss-20b', group: 'free', provider: 'cf' },
-  { id: 'cf:@cf/qwen/qwen3-30b-a3b-fp8', label: 'Workers AI · Qwen3 30B-A3B', group: 'free', provider: 'cf' },
-  // OpenRouter（:free；執行時還會從 /api/v1/models 動態補充）
-  { id: 'or:inclusionai/ling-3.2-flash:free', label: 'OpenRouter · Ling 3.2 Flash', group: 'free', provider: 'or' },
-  { id: 'or:baidu/ernie-5.5-flash-preview:free', label: 'OpenRouter · ERNIE 5.5 Flash Preview', group: 'free', provider: 'or' },
+  { id: 'cf:@cf/meta/llama-3.3-70b-instruct-fp8-fast', label: 'Workers AI · Llama 3.3 70B', group: 'free', provider: 'cf' },
+  { id: 'cf:@cf/meta/llama-4-scout-17b-16e-instruct', label: 'Workers AI · Llama 4 Scout', group: 'free', provider: 'cf' },
+  { id: 'cf:@cf/mistralai/mistral-small-3.1-24b-instruct', label: 'Workers AI · Mistral Small 3.1', group: 'free', provider: 'cf' },
+  // OpenRouter 免費/進階模型：執行時從 /api/v1/models 動態抓取（只收西方廠商，已排除中國廠商）
   // Claude（官方 models overview 的 API ID）
   { id: 'claude:claude-fable-5-2', label: 'Claude Fable 5.2（付費 API）', group: 'pro', provider: 'claude' },
   { id: 'claude:claude-opus-5-5', label: 'Claude Opus 5.5（付費 API）', group: 'pro', provider: 'claude' },

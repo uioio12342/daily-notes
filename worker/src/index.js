@@ -1,7 +1,7 @@
 // daily-notes-api：AI 搜尋（GitHub Search + Jina Reader 爬蟲 + 模型綜合）
 import { MODELS, GEMINI_FALLBACK, PROTO_IDS } from './models.js';
 
-const ALLOW = [/^https:\/\/uioio12342\.github\.io$/, /^https:\/\/daily-notes\.pages\.dev$/, /^https:\/\/[a-z0-9-]+\.daily-notes\.pages\.dev$/];
+const ALLOW = [/^https:\/\/uioio12342\.github\.io$/, /^https:\/\/([a-z0-9-]+\.)?daily-notes(-[a-z0-9]+)?\.pages\.dev$/];  // 含 Cloudflare 自動加尾巴的專案名（例如 daily-notes-atx）與預覽子網域
 const cors = origin => {
   const ok = origin && ALLOW.some(r => r.test(origin));
   return ok ? { 'Access-Control-Allow-Origin': origin, 'Vary': 'Origin', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,X-Access', 'Access-Control-Max-Age': '86400' } : { 'Vary': 'Origin' };
@@ -19,12 +19,22 @@ async function authed(req, env) {
 const has = (m, env) => m.provider === 'gemini' ? !!env.GEMINI_API_KEY : m.provider === 'claude' ? !!env.ANTHROPIC_API_KEY : m.provider === 'or' ? !!env.OPENROUTER_API_KEY : m.provider === 'cf' ? !!env.AI : false;
 
 let orCache = { t: 0, list: [] };
+const OR_BAD = /(qwen|alibaba|baidu|ernie|deepseek|moonshot|kimi|zhipu|z-ai|glm|minimax|inclusionai|ling-|tencent|hunyuan|bytedance|doubao|stepfun|yi-|01-ai|xiaomi|meituan|longcat|thudm|internlm)/i;
+const OR_PRO_VENDORS = ['openai', 'google', 'anthropic', 'x-ai', 'meta-llama', 'mistralai'];
 async function orFreeModels(env) {
   if (!env.OPENROUTER_API_KEY) return [];
   if (Date.now() - orCache.t < 3600e3) return orCache.list;
   try {
     const r = await fetch('https://openrouter.ai/api/v1/models', { cf: { cacheTtl: 3600 } }); const j = await r.json();
-    orCache = { t: Date.now(), list: (j.data || []).filter(m => /:free$/.test(m.id) && !(MODELS.some(x => x.id === 'or:' + m.id))).slice(0, 12).map(m => ({ id: 'or:' + m.id, label: 'OpenRouter · ' + (m.name || m.id), group: 'free', provider: 'or' })) };
+    const data = (j.data || []).filter(m => m && m.id && !OR_BAD.test(m.id + ' ' + (m.name || '')));
+    const mk = (m, group) => ({ id: 'or:' + m.id, label: 'OpenRouter · ' + (m.name || m.id) + (group === 'pro' ? '（付費）' : ''), group, provider: 'or' });
+    const free = data.filter(m => /:free$/.test(m.id)).sort((a, b) => (b.context_length || 0) - (a.context_length || 0)).slice(0, 12).map(m => mk(m, 'free'));
+    const pro = [];
+    for (const v of OR_PRO_VENDORS) {
+      data.filter(m => m.id.startsWith(v + '/') && !/:free$/.test(m.id) && !/(image|audio|embed|vision-only|search|moderation)/i.test(m.id))
+        .sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 2).forEach(m => pro.push(mk(m, 'pro')));
+    }
+    orCache = { t: Date.now(), list: free.concat(pro) };
   } catch (e) { /* 忽略 */ }
   return orCache.list;
 }
@@ -54,7 +64,7 @@ async function jina(url, max) {
 }
 async function crawl(q, env) {
   const hits = await ghSearch(q, env); const top = hits.slice(0, 4);
-  const pages = await Promise.all(top.map(h => jina(h.url, 5000)));
+  const pages = await Promise.all(top.map(h => jina(h.url, 2500)));
   return { sources: hits.map(h => ({ title: h.title, url: h.url })), ctx: top.map((h, i) => '### [' + (i + 1) + '] ' + h.title + '\n' + h.url + '\n' + (pages[i] || h.note)).join('\n\n') };
 }
 
@@ -94,14 +104,17 @@ async function handleSearch(req, env, origin) {
   if (!m) return json({ error: '未知的模型' }, 400, origin);
   if (!has(m, env)) return json({ error: '此模型未設定金鑰（' + m.provider + '）' }, 400, origin);
   const { sources, ctx } = await crawl(q, env);
-  const user = '問題：' + q + '\n\n爬蟲資料（GitHub 搜尋 + Jina Reader 轉成 Markdown）：\n' + (ctx || '（沒有抓到資料）');
+  const user = '問題：' + q + '\n\n爬蟲資料（GitHub 搜尋 + Jina Reader 轉成 Markdown）：\n' + (String(ctx || '（沒有抓到資料）').slice(0, 9000));
   const name = m.id.slice(m.id.indexOf(':') + 1); let res, used = name;
   try {
     if (m.provider === 'gemini') {
       const chain = [name, ...GEMINI_FALLBACK.filter(x => x !== name)]; let lastErr;
       for (const mn of chain) { try { res = await callGemini(mn, env.GEMINI_API_KEY, SYSTEM, user); used = mn; break; } catch (e) { lastErr = e; if (e.status !== 404 && e.status !== 400) break; } }
       if (!res) throw lastErr;
-    } else if (m.provider === 'cf') res = await callCF(name, env, SYSTEM, user);
+    } else if (m.provider === 'cf') {
+      try { res = await callCF(name, env, SYSTEM, user); }
+      catch (e) { if (!/context length|exceeds|too long|maximum/i.test(String(e.message || e))) throw e; res = await callCF(name, env, SYSTEM, '問題：' + q + '\n\n（爬蟲資料過長，已略過；請依你確定的公開知識回答，並註明資料不足。）'); }
+    }
     else if (m.provider === 'or') res = await callOR(name, env.OPENROUTER_API_KEY, SYSTEM, user);
     else res = await callClaude(name, env.ANTHROPIC_API_KEY, SYSTEM, user);
   } catch (e) { return json({ error: String(e.message || e) }, 502, origin); }
