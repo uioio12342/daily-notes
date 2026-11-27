@@ -1,0 +1,24 @@
+#@meta {"id":"brook","name":"Brook","dir":"brook","udp":false,"domain":false,"hop":false,"sni":"","port":9999,"qr":{},"conf":"best-effort"}
+#@server
+apt_deps; check_port "$PORT"
+gh_install_bin txthinking/brook "^brook_linux_${ARCH}$" brook
+PW=$(rand_hex 16)
+mk_service brook "/usr/local/bin/brook server -l :$PORT -p $PW" "Brook server"
+BLINK=$(brook link -s "$HOST:$PORT" -p "$PW" --name "$NAME" 2>/dev/null || echo "（請手動執行：brook link -s $HOST:$PORT -p 密碼）")
+open_fw both "$PORT"
+#@uninstall
+systemctl disable --now brook 2>/dev/null || true
+rm -f /etc/systemd/system/brook.service /usr/local/bin/brook
+#@fw tcp @@PORT@@
+#@v2rayng
+不支援：v2rayNG 沒有 Brook。請用 Brook 官方客戶端。
+#@nekobox
+不支援：NekoBox 沒有 Brook。請用 Brook 官方客戶端，匯入下面的 brook:// 連結：
+{{BLINK}}
+#@mihomo
+不支援：mihomo 沒有 Brook 出站。
+#@singbox
+不支援：sing-box 沒有 Brook 出站。
+#@tips
+Brook（txthinking/brook）是簡單的全加密代理，屬「全加密」類，抗偵測弱；放在榜上作為對照。官方客戶端匯入 brook:// 連結即可。
+release 檔名 brook_linux_amd64 / brook_linux_arm64 依記憶，失敗會明確報錯。

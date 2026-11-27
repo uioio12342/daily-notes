@@ -1,0 +1,50 @@
+#@meta {"id":"reality-vision","name":"VLESS + Reality + Vision","dir":"reality-vision","udp":false,"domain":false,"hop":false,"sni":"www.microsoft.com","port":443,"qr":{"v2rayng":true,"nekobox":true},"conf":"verified"}
+#@server
+apt_deps; check_port "$PORT"; check_reality_target "$SNI"
+install_xray
+UUID=$(uuid); xray_keys; SID=$(rand_hex 8)
+xray_apply <<JSON
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [{
+    "listen": "0.0.0.0", "port": $PORT, "protocol": "vless",
+    "settings": {"clients": [{"id": "$UUID", "flow": "xtls-rprx-vision"}], "decryption": "none"},
+    "streamSettings": {
+      "network": "tcp", "security": "reality",
+      "realitySettings": {"dest": "$SNI:443", "serverNames": ["$SNI"], "privateKey": "$PRIV", "shortIds": ["$SID"]}
+    },
+    "sniffing": {"enabled": true, "destOverride": ["http", "tls", "quic"]}
+  }],
+  "outbounds": [{"protocol": "freedom", "tag": "direct"}, {"protocol": "blackhole", "tag": "block"}]
+}
+JSON
+open_fw tcp "$PORT"
+#@uninstall
+systemctl disable --now xray 2>/dev/null || true
+bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ remove --purge || true
+#@fw tcp @@PORT@@
+#@v2rayng
+vless://{{UUID}}@{{HOST}}:{{PORT}}?encryption=none&flow=xtls-rprx-vision&security=reality&sni={{SNI}}&fp=chrome&pbk={{PBK}}&sid={{SID}}&type=tcp&headerType=none#{{NAME}}
+#@nekobox
+vless://{{UUID}}@{{HOST}}:{{PORT}}?encryption=none&flow=xtls-rprx-vision&security=reality&sni={{SNI}}&fp=chrome&pbk={{PBK}}&sid={{SID}}&type=tcp&headerType=none#{{NAME}}
+#@mihomo
+- name: {{NAME}}
+  type: vless
+  server: {{HOST}}
+  port: {{PORT}}
+  uuid: {{UUID}}
+  network: tcp
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: {{SNI}}
+  client-fingerprint: chrome
+  packet-encoding: xudp
+  reality-opts:
+    public-key: "{{PBK}}"
+    short-id: "{{SID}}"
+#@singbox
+[{"type":"vless","tag":"proxy","server":"{{HOST}}","server_port":{{PORT}},"uuid":"{{UUID}}","flow":"xtls-rprx-vision","packet_encoding":"xudp","tls":{"enabled":true,"server_name":"{{SNI}}","utls":{"enabled":true,"fingerprint":"chrome"},"reality":{"enabled":true,"public_key":"{{PBK}}","short_id":"{{SID}}"}}}]
+#@tips
+Reality 目標站要選：支援 TLS1.3+H2、大型、未被封、最好與 VPS 同 ASN、不要 Cloudflare 前置的站（來源：botmonster 整理，非官方）。
+公鑰（PBK）以伺服器腳本最後輸出為準。
