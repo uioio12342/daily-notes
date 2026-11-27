@@ -48,6 +48,30 @@ add("hysteria2-salamander","Hysteria2 + Salamander（端口跳躍）",["王炸"]
     "https://github.com/apernet/hysteria",{"v":"app/v2.13.0","date":"2026-10-05","note":"年份由資產時間戳推定"},
     [{"t":"USENIX Security 2025：QUIC SNI 審查","u":U_QUIC},{"t":"net4people #468","u":N4P_468},{"t":"net4people #505（SNI 分片對策）","u":N4P_505}],
     dict(v2rayng=S(Y,"hy2://，含 obfs/mport","v"),nekobox=S(Y,"sing-box hy2","l"),**MIH("ports / hop-interval / obfs","v")),"verified",True)
+add("vless-vision-tls","VLESS + Vision + TLS（真實憑證）",["冷門"],"TCP",(6,6,8,7,4),
+    "用自己網域與正規憑證做標準 TLS，Vision 流控處理內外層 TLS 的長度特徵（TLS-in-TLS）；不依賴借用別人網站的 Reality。",
+    "已有網域、不想挑 Reality 目標站、想要比純 Trojan/WS 更難被特徵識別的人。","沒有 Reality 的借殼保護：IP 被封就沒救；憑證與網域會留下申請紀錄；本研究沒有中國實測。Xray 官方 VLESS 頁面本次未能讀取，欄位依既有 Vision 範例整理。",
+    "https://github.com/XTLS/Xray-core",{"v":"v26.10.31","date":"2026-10-31","note":""},
+    [{"t":"Xray-core releases","u":"https://github.com/XTLS/Xray-core/releases"}],
+    dict(v2rayng=S(Y,"flow=xtls-rprx-vision","l"),nekobox=S(Y,"sing-box vless flow","l"),**MIH("flow: xtls-rprx-vision","l")),"best-effort",True)
+add("trojan-tls","Trojan + TLS（sing-box）",["冷門"],"TCP",(5,4,7,6,2),
+    "最經典的偽裝 HTTPS 方案：自己網域與正規憑證，客戶端支援最廣，適合當相容性最好的備用。",
+    "客戶端比較舊、或其他方案都連不上時的保底。","有 TLS-in-TLS 外觀、抗偵測不如 Reality / Vision；沒有借殼保護，IP 被封就沒救；無中國實測。",
+    "https://github.com/SagerNet/sing-box",{"v":"1.14.4","date":"2026-10-24（年份推測）","note":""},
+    [{"t":"sing-box Trojan 入站文件","u":"https://sing-box.sagernet.org/configuration/inbound/trojan/"},{"t":"sing-box TLS 欄位文件","u":"https://sing-box.sagernet.org/configuration/shared/tls/"}],
+    dict(v2rayng=S(Y,"","l"),nekobox=S(Y,"","l"),**MIH("type: trojan","l")),"verified",True)
+add("vless-ws-tls","VLESS + WebSocket + TLS（可走 CDN）",["冷門"],"TCP",(4,4,6,6,2),
+    "能套 Cloudflare CDN：VPS IP 被封時只要 CDN 的 IP 還通就能用；老牌傳輸、客戶端支援廣。",
+    "IP 被封的救命備援、需要走 CDN 的人。","Xray 官方文件自己建議改用 XHTTP：WebSocket 的「ALPN 是 http/1.1」特徵很明顯；CDN 路線的速度依 CF 到中國的線路；需遵守 CF 條款。",
+    "https://github.com/XTLS/Xray-core",{"v":"v26.10.31","date":"2026-10-31","note":""},
+    [{"t":"Xray WebSocket 傳輸文件（建議改用 XHTTP）","u":"https://xtls.github.io/en/config/transports/websocket.html"}],
+    dict(v2rayng=S(Y,"","l"),nekobox=S(Y,"sing-box ws","l"),**MIH("ws-opts","l")),"verified",True)
+add("hysteria2-tls","Hysteria2（標準 TLS、不加混淆）",["冷門"],"UDP",(3,3,9,6,3),
+    "最基本版的 Hysteria2：保持標準 QUIC/HTTP3 外觀（官方說開混淆會和標準 QUIC 不相容），速度快。",
+    "不需要混淆、只想要高速的場景；或客戶端不支援 Salamander 時。","GFW 自 2024-04 起對 QUIC SNI 封鎖，UDP 結構性有風險；沒有混淆與端口跳躍，比 Salamander 版更容易被單端口封鎖；無中國實測。",
+    "https://github.com/apernet/hysteria",{"v":"app/v2.13.0","date":"2026-10-05","note":"年份由資產時間戳推定"},
+    [{"t":"Hysteria 2 完整伺服器設定","u":"https://v2.hysteria.network/docs/advanced/Full-Server-Config/"},{"t":"USENIX Security 2025：QUIC SNI 審查","u":U_QUIC}],
+    dict(v2rayng=S(Y,"hy2://","v"),nekobox=S(Y,"sing-box hy2","l"),**MIH("type: hysteria2","v")),"verified",True)
 add("ss2022-shadowtls","Shadowsocks-2022 + ShadowTLS v3",["王炸"],"TCP",(6,6,7,6,4),
     "ShadowTLS 與真實網站完成有效憑證的 TLS 握手後才轉發，抵抗主動探測與 SNI/證書檢查；內層 SS-2022 提供加密。",
     "不想要網域與憑證、又要 TLS 外觀；Reality 之外的第二套 TCP 備援。","ShadowTLS 本身不加密；v3 協議細節本研究未讀到；無中國實測。",
@@ -185,7 +209,7 @@ latest = {
   {"id":"stab","topic":"今日穩定性","say":"今天的穩定性變化：資料還是第一批種子，所以沒有升降箭頭；有一手來源的只有『QUIC 以網域為單位被封』。我沒找到 Reality 在中國被專門針對的可靠報告，所以 Reality 暫時排第一，但請記得：這是推論，不是實測。","go":"reality-vision","src":[SRC("Xray-core #5332",X_5332)]}
  ],
  "gfw_updates":[
-  {"d":"2024-04-07","t":"GFW 開始對 QUIC 做 SNI 封鎖（論文）；net4people #468 作者說 2025-01 才注意到，兩者起算時間不同","affects":["hysteria2-salamander","tuic-v5","juicity","shadowquic"],"region":"全國","src":U_QUIC},
+  {"d":"2024-04-07","t":"GFW 開始對 QUIC 做 SNI 封鎖（論文）；net4people #468 作者說 2025-01 才注意到，兩者起算時間不同","affects":["hysteria2-salamander","hysteria2-tls","tuic-v5","juicity","shadowquic"],"region":"全國","src":U_QUIC},
   {"d":"2025-03","t":"UPB 量測：QUIC SNI 殘留封鎖約 3 分鐘、只影響上行、無 SNI 連線不受影響","affects":["shadowquic","juicity","tuic-v5","hysteria2-salamander"],"region":"全國（自一台中國伺服器量測）","src":UPB},
   {"d":"2025-04-04","t":"Tor 論壇回報：obfs4 全封、meek-azure 與 Snowflake 無法使用、webtunnel 數分鐘至數小時被封（未註明省份/營運商）","affects":[],"region":"未註明","src":"https://forum.torproject.org/t/feedback-from-china-april-2025-increased-gfw-censorship-obfs4-meek-snowflake-unusable-webtunnel-connects-but-is-quickly-blocked/18233"},
   {"d":"2025-05-30","t":"S&P 2025 研究（RFA 報導）：河南省有獨立 SNI/HTTP Host 防火牆，自 2023-08 起，封鎖約 420 萬網域","affects":[],"region":"河南","src":"https://chinadigitaltimes.net/2025/05/henan-develops-its-own-regional-great-firewall-adding-layers-to-chinas-censorship/"},

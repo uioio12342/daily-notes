@@ -30,9 +30,13 @@ apt_deps() {
   apt-get update -y >/dev/null
   apt-get install -y --no-install-recommends curl ca-certificates unzip jq openssl qrencode iproute2 python3 tar gzip >/dev/null
 }
-get_ip() {
-  curl -4fsS -m 8 https://api.ipify.org 2>/dev/null || curl -4fsS -m 8 https://ifconfig.me 2>/dev/null \
-    || ip -4 route get 1.1.1.1 | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}'
+get_ip() { # 優先用本機資訊（不對外連線）；只有拿到私網位址（NAT 雲主機）才退而詢問外部服務
+  local l; l=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}')
+  case "$l" in
+    ""|10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[0-1].*|100.6[4-9].*|100.[7-9][0-9].*|100.1[01][0-9].*|100.12[0-7].*)
+      curl -4fsS -m 8 https://api.ipify.org 2>/dev/null || curl -4fsS -m 8 https://ifconfig.me 2>/dev/null || echo "$l" ;;
+    *) echo "$l" ;;
+  esac
 }
 uuid()     { cat /proc/sys/kernel/random/uuid; }
 rand_hex() { openssl rand -hex "$1"; }
@@ -160,6 +164,16 @@ gh_install_bin() { # $1=repo $2=正則 $3=要裝的二進位檔名
   info "下載官方 release：$url"
   tmp=$(mktemp -d); f="$tmp/$(basename "$url")"
   curl -fsSL "$url" -o "$f"
+  # 完整性檢查：GitHub 會替每個 release 資產算 SHA-256（digest 欄位）；下載後比對，防止傳輸被竄改
+  local want got; want=$(curl -fsSL "https://api.github.com/repos/$1/releases/latest" \
+    | jq -r --arg n "$(basename "$url")" '[.assets[] | select(.name==$n) | .digest][0] // empty' 2>/dev/null | sed 's/^sha256://')
+  if [ -n "$want" ]; then
+    got=$(sha256sum "$f" | cut -d' ' -f1)
+    [ "$want" = "$got" ] || die "SHA-256 不符！預期 $want 實際 $got（檔案可能被竄改，已中止）"
+    info "SHA-256 校驗通過：$got"
+  else
+    warn "GitHub 沒有提供此檔案的校驗值，無法自動驗證完整性；請自行到官方 release 頁核對"
+  fi
   case "$f" in
     *.tar.gz|*.tgz) tar -xzf "$f" -C "$tmp" ;;
     *.zip) unzip -q -o "$f" -d "$tmp" ;;
@@ -214,6 +228,6 @@ serve_sub() { # 臨時訂閱網址（純 HTTP、隨機路徑、10 分鐘後關�
   ( cd "$d" && timeout 600 python3 -m http.server "$p" --bind 0.0.0.0 >/dev/null 2>&1; rm -rf "$d"; ) &
   h1 "臨時訂閱網址（10 分鐘後自動關閉，純 HTTP，請盡快匯入）"
   printf '%shttp://%s:%s/%s/mihomo.yaml%s\n' "$CY" "$HOST" "$p" "$t" "$R"
-  warn "此網址含你的連線憑證；匯入完成後可直接 Ctrl+C 結束或等 10 分鐘"
+  warn "此網址是明文 HTTP 且含你的連線憑證：在中國大陸網路下開啟＝憑證可能被看到。建議只在境外網路匯入，或改用 QR／複製連結"
   wait || true
 }

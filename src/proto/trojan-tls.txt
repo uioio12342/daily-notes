@@ -1,0 +1,41 @@
+#@meta {"id":"trojan-tls","name":"Trojan + TLS（sing-box）","dir":"trojan-tls","udp":false,"domain":true,"hop":false,"sni":"","port":443,"qr":{"v2rayng":true,"nekobox":true},"conf":"verified"}
+#@server
+apt_deps; check_port "$PORT"
+install_singbox
+PW=$(rand_hex 16)
+get_cert "$DOMAIN" /etc/sing-box/cert sing-box
+sb_apply <<JSON
+{
+  "log": {"level": "warn"},
+  "inbounds": [{
+    "type": "trojan", "tag": "trojan-in", "listen": "::", "listen_port": $PORT,
+    "users": [{"name": "u1", "password": "$PW"}],
+    "tls": {"enabled": true, "server_name": "$DOMAIN", "certificate_path": "/etc/sing-box/cert/cert.pem", "key_path": "/etc/sing-box/cert/key.pem"}
+  }],
+  "outbounds": [{"type": "direct", "tag": "direct"}]
+}
+JSON
+open_fw tcp "$PORT"
+#@uninstall
+systemctl disable --now sing-box 2>/dev/null || true
+apt-get purge -y sing-box || true
+rm -rf /etc/sing-box
+#@fw tcp @@PORT@@
+#@v2rayng
+trojan://{{PW}}@{{HOST}}:{{PORT}}?security=tls&sni={{DOMAIN}}&fp=chrome&type=tcp#{{NAME}}
+#@nekobox
+trojan://{{PW}}@{{HOST}}:{{PORT}}?security=tls&sni={{DOMAIN}}&fp=chrome&type=tcp#{{NAME}}
+#@mihomo
+- name: {{NAME}}
+  type: trojan
+  server: {{HOST}}
+  port: {{PORT}}
+  password: "{{PW}}"
+  udp: true
+  sni: {{DOMAIN}}
+  client-fingerprint: chrome
+#@singbox
+[{"type":"trojan","tag":"proxy","server":"{{HOST}}","server_port":{{PORT}},"password":"{{PW}}","tls":{"enabled":true,"server_name":"{{DOMAIN}}","utls":{"enabled":true,"fingerprint":"chrome"}}}]
+#@tips
+最經典的偽裝 HTTPS 方案，用自己網域與正規憑證；歷史悠久、客戶端支援最廣，但有 TLS-in-TLS 外觀，抗偵測不如 Reality / Vision。
+適合當「相容性最好的備用方案」。需要網域，80 端口要暫時空出來給 certbot 驗證。

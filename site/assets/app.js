@@ -37,8 +37,9 @@
     $('#blog').hidden = true; const hub = $('#hub'); hub.hidden = false; hub.classList.add('enter'); document.title = '夜間航班情報';
     window.scrollTo(0, 0);
     if (!hubReady) { hubReady = true; initHub(); } else { startFX(); }
+    if (window.DN_MUSIC) DN_MUSIC.start();
   }
-  $('#leave').addEventListener('click', () => { $('#hub').hidden = true; $('#blog').hidden = false; document.title = '小橘日記 · 陽台與生活筆記'; stopFX(); window.scrollTo(0, 0); });
+  $('#leave').addEventListener('click', () => { $('#hub').hidden = true; $('#blog').hidden = false; document.title = '小橘日記 · 陽台與生活筆記'; stopFX(); if (window.DN_MUSIC) DN_MUSIC.pause(); window.scrollTo(0, 0); });
 
   /* ============ 資料 ============ */
   let PD = null, LD = null, view = { sort: 'composite', chip: 'all', client: '' }, cliList = [];
@@ -47,6 +48,10 @@
     [PD, LD] = await Promise.all([g('data/protocols.json'), g('data/latest.json')]);
     cliList = PD.clients;
   }
+  // 信任等級：依專案成熟度、維護與社群審視程度的主觀判斷（不是安全認證）；小專案請先在測試機試跑
+  const TRUST = { 'reality-vision': 3, 'xhttp-reality': 3, 'vless-encryption': 3, 'hysteria2-salamander': 3, 'ss2022-shadowtls': 3, 'ss2022': 3, 'vless-vision-tls': 3, 'trojan-tls': 3, 'vless-ws-tls': 3, 'hysteria2-tls': 3, 'naiveproxy': 3, 'trojan-reality': 3, 'reality-grpc': 3, 'httpupgrade-tls': 3, 'xhttp-cdn': 3,
+    'anytls': 2, 'tuic-v5': 2, 'mieru': 2, 'juicity': 2, 'brook': 2, 'amneziawg': 2, 'sudoku': 1, 'shadowquic': 1, 'trusttunnel': 1 };
+  const TRUST_TXT = { 3: ['信任：高（主流、長期維護）', 'cold'], 2: ['信任：中（較小眾但活躍）', 'nova'], 1: ['⛔ 暫不推薦：新／小專案，尚未經充分審視；除非先在測試機試跑並自行審過來源，否則不要用在正式環境', 'bomb'] };
   const byId = id => PD.protocols.find(p => p.id === id);
   const CLI_ABBR = { v2rayng: 'V', nekobox: 'N', flclash: 'F', clashparty: 'P', clashverge: 'R' };
   const CLI_NAME = { v2rayng: 'v2rayNG', nekobox: 'NekoBox', flclash: 'FlClash', clashparty: 'Clash Party', clashverge: 'Clash Verge Rev' };
@@ -164,7 +169,7 @@
       l.map((p, i) => {
         const tr = p.trend || { dir: 'flat' }, arrow = { up: '▲', down: '▼', flat: '—' }[tr.dir] || '—';
         return '<div class="b-row" data-id="' + esc(p.id) + '" role="row"><span class="rk"><span class="flip">' + (i + 1) + '</span></span>' +
-          '<span class="nm"><span class="flip">' + esc(p.name) + '</span><small>DN' + String(i + 1).padStart(3, '0') + ' · ' + esc(p.deploy.conf === 'verified' ? '欄位依官方文件' : p.deploy.conf === 'best-effort' ? '部分欄位未驗證' : p.deploy.conf === 'manual' ? '半自動' : '未驗證，先測試') + '</small></span>' +
+          '<span class="nm"><span class="flip">' + esc(p.name) + '</span><small>DN' + String(i + 1).padStart(3, '0') + ' · 信任' + ({ 3: '高', 2: '中', 1: '暫不推薦' }[TRUST[p.id]] || '?') + ' · ' + esc(p.deploy.conf === 'verified' ? '欄位依官方文件' : p.deploy.conf === 'best-effort' ? '部分欄位未驗證' : p.deploy.conf === 'manual' ? '半自動' : '未驗證，先測試') + '</small></span>' +
           '<span class="sc"><span class="flip">' + scoreOf(p, view.sort).toFixed(1).replace(/\.0$/, '') + '</span></span><span>' + tagHtml(p) + '</span>' +
           '<span class="trend ' + (tr.dir || 'flat') + '" title="' + esc(tr.delta ? '較前次 ' + tr.delta : '無變化／首批資料') + '">' + arrow + '</span>' + cliIcons(p) + '<span><button class="go" data-id="' + esc(p.id) + '">部署 ✈</button></span></div>';
       }).join('') || '<p style="padding:18px;color:var(--dim)">沒有符合條件的協議</p>';
@@ -300,7 +305,7 @@
     const g = DNGEN.defaults(id); S = { id, p: Object.assign({}, g), given: {}, tab: 'server' };
     $('#pTitle').textContent = d.name; $('#pRepo').href = safeUrl(d.repo);
     const conf = { verified: ['欄位依官方文件整理（未經實機）', 'cold'], 'best-effort': ['部分欄位未驗證', 'nova'], unverified: ['⚠ 欄位未驗證：請先在測試機試跑', 'bomb'], manual: ['半自動：需互動精靈', 'bomb'] }[d.deploy.conf];
-    $('#pBadges').innerHTML = tagHtml(d) + '<span class="tag ' + conf[1] + '">' + esc(conf[0]) + '</span>';
+    $('#pBadges').innerHTML = tagHtml(d) + '<span class="tag ' + conf[1] + '">' + esc(conf[0]) + '</span>' + (TRUST_TXT[TRUST[id]] ? '<span class="tag ' + TRUST_TXT[TRUST[id]][1] + '">' + esc(TRUST_TXT[TRUST[id]][0]) + '</span>' : '');
     $('#pSupport').innerHTML = Object.keys(CLI_NAME).map(k => { const s = d.clients[k] || { s: 'u' }; return '<div class="sup"><b>' + CLI_NAME[k] + '</b><span class="mk ' + s.s + '">' + ({ y: '✓', n: '✗', p: '需插件', u: '？' }[s.s]) + (s.c === 'l' && s.s === 'y' ? '〜' : '') + '</span> <span style="color:var(--dim)">' + esc(s.v || '') + '</span></div>'; }).join('');
     const m = P.meta, f = [];
     f.push('<div class="fld"><label>端口（必填，1–65535）</label><div class="row"><input id="fPort" type="number" min="1" max="65535" value="' + S.p.port + '"><button class="btn mini" id="fRnd" type="button">🎲 隨機高位</button></div></div>');

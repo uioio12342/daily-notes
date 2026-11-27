@@ -219,3 +219,13 @@ pre.code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;b
 
 .h-brand b{white-space:nowrap}
 @media(max-width:600px){.h-brand small{display:none}.h-top{padding:10px 12px}#hNote{display:none}.h-brand b{font-size:15px}}
+
+/* 背景音樂迷你播放器 */
+.mp{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:rgba(14,6,40,.82);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100vw - 28px)}
+.mp[hidden]{display:none}
+.mp-b{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#e9e2ff;border-radius:9px;padding:4px 9px;font-size:12px;cursor:pointer;font-family:inherit}
+.mp-b:hover{background:rgba(255,255,255,.14)}
+.mp-name{font-size:12px;color:#bfb3ff;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp input[type=range]{width:74px;accent-color:#ff4fa3}
+.mp.on #mpPlay{background:linear-gradient(90deg,#ff4fa3,#8b5cff);color:#fff;border-color:transparent}
+@media(max-width:600px){.mp{left:10px;right:10px;bottom:10px;flex-wrap:wrap;justify-content:center}.mp-name{max-width:100%;order:5;flex-basis:100%;text-align:center}}

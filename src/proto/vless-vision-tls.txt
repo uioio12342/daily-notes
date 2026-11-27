@@ -1,0 +1,48 @@
+#@meta {"id":"vless-vision-tls","name":"VLESS + Vision + TLS（真實憑證）","dir":"vless-vision-tls","udp":false,"domain":true,"hop":false,"sni":"","port":443,"qr":{"v2rayng":true,"nekobox":true},"conf":"best-effort"}
+#@server
+apt_deps; check_port "$PORT"
+install_xray
+UUID=$(uuid)
+get_cert "$DOMAIN" /usr/local/etc/xray/cert xray
+xray_apply <<JSON
+{
+  "log": {"loglevel": "warning"},
+  "inbounds": [{
+    "listen": "0.0.0.0", "port": $PORT, "protocol": "vless",
+    "settings": {"clients": [{"id": "$UUID", "flow": "xtls-rprx-vision"}], "decryption": "none"},
+    "streamSettings": {
+      "network": "tcp", "security": "tls",
+      "tlsSettings": {"alpn": ["h2", "http/1.1"], "certificates": [{"certificateFile": "/usr/local/etc/xray/cert/cert.pem", "keyFile": "/usr/local/etc/xray/cert/key.pem"}]}
+    },
+    "sniffing": {"enabled": true, "destOverride": ["http", "tls", "quic"]}
+  }],
+  "outbounds": [{"protocol": "freedom", "tag": "direct"}, {"protocol": "blackhole", "tag": "block"}]
+}
+JSON
+open_fw tcp "$PORT"
+#@uninstall
+systemctl disable --now xray 2>/dev/null || true
+bash -c "$(curl -fsSL https://github.com/XTLS/Xray-install/raw/main/install-release.sh)" @ remove --purge || true
+#@fw tcp @@PORT@@
+#@v2rayng
+vless://{{UUID}}@{{HOST}}:{{PORT}}?encryption=none&flow=xtls-rprx-vision&security=tls&sni={{DOMAIN}}&fp=chrome&alpn=h2%2Chttp%2F1.1&type=tcp#{{NAME}}
+#@nekobox
+vless://{{UUID}}@{{HOST}}:{{PORT}}?encryption=none&flow=xtls-rprx-vision&security=tls&sni={{DOMAIN}}&fp=chrome&alpn=h2%2Chttp%2F1.1&type=tcp#{{NAME}}
+#@mihomo
+- name: {{NAME}}
+  type: vless
+  server: {{HOST}}
+  port: {{PORT}}
+  uuid: {{UUID}}
+  network: tcp
+  udp: true
+  tls: true
+  flow: xtls-rprx-vision
+  servername: {{DOMAIN}}
+  client-fingerprint: chrome
+#@singbox
+[{"type":"vless","tag":"proxy","server":"{{HOST}}","server_port":{{PORT}},"uuid":"{{UUID}}","flow":"xtls-rprx-vision","packet_encoding":"xudp","tls":{"enabled":true,"server_name":"{{DOMAIN}}","utls":{"enabled":true,"fingerprint":"chrome"}}}]
+#@tips
+Vision 流控搭配「自己網域＋Let's Encrypt 正規憑證」：沒有 Reality 的借殼保護，但不用找目標站，適合已有網域的人。
+Vision 只能用在 TCP + TLS（或 Reality）上，不能再套 WebSocket／CDN。需要網域，80 端口要暫時空出來給 certbot 驗證。
+Vision 欄位依 Xray 官方設定格式整理；Xray 官方 VLESS 說明頁本次未能讀取，所以標為「部分欄位未驗證」。

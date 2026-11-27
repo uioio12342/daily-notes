@@ -205,6 +205,7 @@
    "t": "GFW 開始對 QUIC 做 SNI 封鎖（論文）；net4people #468 作者說 2025-01 才注意到，兩者起算時間不同",
    "affects": [
     "hysteria2-salamander",
+    "hysteria2-tls",
     "tuic-v5",
     "juicity",
     "shadowquic"

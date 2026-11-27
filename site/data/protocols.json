@@ -288,6 +288,74 @@
    }
   },
   {
+   "id": "vless-vision-tls",
+   "name": "VLESS + Vision + TLS（真實憑證）",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 6,
+    "evasion": 6,
+    "speed": 8,
+    "heat": 7,
+    "novelty": 4
+   },
+   "gfw_target": "用自己網域與正規憑證做標準 TLS，Vision 流控處理內外層 TLS 的長度特徵（TLS-in-TLS）；不依賴借用別人網站的 Reality。",
+   "scenario": "已有網域、不想挑 Reality 目標站、想要比純 Trojan/WS 更難被特徵識別的人。",
+   "risk": "沒有 Reality 的借殼保護：IP 被封就沒救；憑證與網域會留下申請紀錄；本研究沒有中國實測。Xray 官方 VLESS 頁面本次未能讀取，欄位依既有 Vision 範例整理。",
+   "repo": "https://github.com/XTLS/Xray-core",
+   "release": {
+    "v": "v26.10.31",
+    "date": "2026-10-31",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "Xray-core releases",
+     "u": "https://github.com/XTLS/Xray-core/releases"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "flow=xtls-rprx-vision",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "sing-box vless flow",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "flow: xtls-rprx-vision",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "flow: xtls-rprx-vision",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "flow: xtls-rprx-vision",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "best-effort",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 62.0,
+   "rank": 4,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
    "id": "vless-encryption",
    "name": "VLESS Encryption（ML-KEM-768 抗量子）",
    "tags": [
@@ -354,7 +422,7 @@
    },
    "note": "",
    "composite": 60.0,
-   "rank": 4,
+   "rank": 5,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -426,7 +494,7 @@
    },
    "note": "",
    "composite": 59.5,
-   "rank": 5,
+   "rank": 6,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -499,7 +567,7 @@
    },
    "note": "",
    "composite": 59.0,
-   "rank": 6,
+   "rank": 7,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -575,7 +643,7 @@
    },
    "note": "",
    "composite": 55.5,
-   "rank": 7,
+   "rank": 8,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -643,7 +711,7 @@
    },
    "note": "",
    "composite": 55.0,
-   "rank": 8,
+   "rank": 9,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -715,7 +783,7 @@
    },
    "note": "",
    "composite": 54.0,
-   "rank": 9,
+   "rank": 10,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -783,7 +851,7 @@
    },
    "note": "",
    "composite": 52.5,
-   "rank": 10,
+   "rank": 11,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -856,7 +924,7 @@
    },
    "note": "",
    "composite": 51.5,
-   "rank": 11,
+   "rank": 12,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -924,7 +992,7 @@
    },
    "note": "",
    "composite": 51.5,
-   "rank": 12,
+   "rank": 13,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -992,7 +1060,7 @@
    },
    "note": "",
    "composite": 51.0,
-   "rank": 13,
+   "rank": 14,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -1065,7 +1133,7 @@
    },
    "note": "",
    "composite": 49.5,
-   "rank": 14,
+   "rank": 15,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -1137,7 +1205,79 @@
    },
    "note": "",
    "composite": 49.0,
-   "rank": 15,
+   "rank": 16,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "trojan-tls",
+   "name": "Trojan + TLS（sing-box）",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 5,
+    "evasion": 4,
+    "speed": 7,
+    "heat": 6,
+    "novelty": 2
+   },
+   "gfw_target": "最經典的偽裝 HTTPS 方案：自己網域與正規憑證，客戶端支援最廣，適合當相容性最好的備用。",
+   "scenario": "客戶端比較舊、或其他方案都連不上時的保底。",
+   "risk": "有 TLS-in-TLS 外觀、抗偵測不如 Reality / Vision；沒有借殼保護，IP 被封就沒救；無中國實測。",
+   "repo": "https://github.com/SagerNet/sing-box",
+   "release": {
+    "v": "1.14.4",
+    "date": "2026-10-24（年份推測）",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "sing-box Trojan 入站文件",
+     "u": "https://sing-box.sagernet.org/configuration/inbound/trojan/"
+    },
+    {
+     "t": "sing-box TLS 欄位文件",
+     "u": "https://sing-box.sagernet.org/configuration/shared/tls/"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "type: trojan",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "type: trojan",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "type: trojan",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 48.0,
+   "rank": 17,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -1210,7 +1350,7 @@
    },
    "note": "",
    "composite": 46.5,
-   "rank": 16,
+   "rank": 18,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -1278,7 +1418,7 @@
    },
    "note": "",
    "composite": 45.5,
-   "rank": 17,
+   "rank": 19,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -1350,7 +1490,147 @@
    },
    "note": "",
    "composite": 43.5,
-   "rank": 18,
+   "rank": 20,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "vless-ws-tls",
+   "name": "VLESS + WebSocket + TLS（可走 CDN）",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "TCP",
+   "scores": {
+    "stability": 4,
+    "evasion": 4,
+    "speed": 6,
+    "heat": 6,
+    "novelty": 2
+   },
+   "gfw_target": "能套 Cloudflare CDN：VPS IP 被封時只要 CDN 的 IP 還通就能用；老牌傳輸、客戶端支援廣。",
+   "scenario": "IP 被封的救命備援、需要走 CDN 的人。",
+   "risk": "Xray 官方文件自己建議改用 XHTTP：WebSocket 的「ALPN 是 http/1.1」特徵很明顯；CDN 路線的速度依 CF 到中國的線路；需遵守 CF 條款。",
+   "repo": "https://github.com/XTLS/Xray-core",
+   "release": {
+    "v": "v26.10.31",
+    "date": "2026-10-31",
+    "note": ""
+   },
+   "sources": [
+    {
+     "t": "Xray WebSocket 傳輸文件（建議改用 XHTTP）",
+     "u": "https://xtls.github.io/en/config/transports/websocket.html"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "",
+     "c": "l"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "sing-box ws",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "ws-opts",
+     "c": "l"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "ws-opts",
+     "c": "l"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "ws-opts",
+     "c": "l"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 43.0,
+   "rank": 21,
+   "trend": {
+    "dir": "flat",
+    "delta": 0
+   }
+  },
+  {
+   "id": "hysteria2-tls",
+   "name": "Hysteria2（標準 TLS、不加混淆）",
+   "tags": [
+    "冷門"
+   ],
+   "transport": "UDP",
+   "scores": {
+    "stability": 3,
+    "evasion": 3,
+    "speed": 9,
+    "heat": 6,
+    "novelty": 3
+   },
+   "gfw_target": "最基本版的 Hysteria2：保持標準 QUIC/HTTP3 外觀（官方說開混淆會和標準 QUIC 不相容），速度快。",
+   "scenario": "不需要混淆、只想要高速的場景；或客戶端不支援 Salamander 時。",
+   "risk": "GFW 自 2024-04 起對 QUIC SNI 封鎖，UDP 結構性有風險；沒有混淆與端口跳躍，比 Salamander 版更容易被單端口封鎖；無中國實測。",
+   "repo": "https://github.com/apernet/hysteria",
+   "release": {
+    "v": "app/v2.13.0",
+    "date": "2026-10-05",
+    "note": "年份由資產時間戳推定"
+   },
+   "sources": [
+    {
+     "t": "Hysteria 2 完整伺服器設定",
+     "u": "https://v2.hysteria.network/docs/advanced/Full-Server-Config/"
+    },
+    {
+     "t": "USENIX Security 2025：QUIC SNI 審查",
+     "u": "https://www.usenix.org/conference/usenixsecurity25/presentation/zohaib"
+    }
+   ],
+   "clients": {
+    "v2rayng": {
+     "s": "y",
+     "v": "hy2://",
+     "c": "v"
+    },
+    "nekobox": {
+     "s": "y",
+     "v": "sing-box hy2",
+     "c": "l"
+    },
+    "flclash": {
+     "s": "y",
+     "v": "type: hysteria2",
+     "c": "v"
+    },
+    "clashparty": {
+     "s": "y",
+     "v": "type: hysteria2",
+     "c": "v"
+    },
+    "clashverge": {
+     "s": "y",
+     "v": "type: hysteria2",
+     "c": "v"
+    }
+   },
+   "deploy": {
+    "conf": "verified",
+    "needs_domain": true
+   },
+   "note": "",
+   "composite": 42.0,
+   "rank": 22,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -1418,7 +1698,7 @@
    },
    "note": "",
    "composite": 40.0,
-   "rank": 19,
+   "rank": 23,
    "trend": {
     "dir": "flat",
     "delta": 0
@@ -1486,7 +1766,7 @@
    },
    "note": "",
    "composite": 34.5,
-   "rank": 20,
+   "rank": 24,
    "trend": {
     "dir": "flat",
     "delta": 0

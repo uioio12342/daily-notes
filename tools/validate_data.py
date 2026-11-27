@@ -11,7 +11,7 @@ for f in (R/"src/proto").glob("*.txt"):
     m = re.search(r'^#@meta (\{.*\})$', f.read_text("utf-8"), re.M)
     meta_ids.add(json.loads(m.group(1))["id"]) if m else bad(f"{f.name} 缺 #@meta")
 ps = P["protocols"]
-if not (1 <= len(ps) <= 20): bad(f"協議數量 {len(ps)}（應 ≤ 20）")
+if not (1 <= len(ps) <= 30): bad(f"協議數量 {len(ps)}（應 ≤ 30）")
 bomb = sum("王炸" in p["tags"] for p in ps); cold = sum("冷門" in p["tags"] for p in ps)
 if len(ps) >= 15 and cold <= bomb: bad(f"冷門({cold})必須多於王炸({bomb})")
 if not (3 <= bomb <= 8): bad(f"王炸數量 {bomb} 不在 3–8")

@@ -1,0 +1,48 @@
+#@meta {"id":"hysteria2-tls","name":"Hysteria2（標準 TLS、不加混淆）","dir":"hysteria2-tls","udp":true,"domain":true,"hop":false,"sni":"","port":443,"qr":{"v2rayng":true,"nekobox":true},"conf":"verified"}
+#@server
+apt_deps; check_port "$PORT"
+info "用官方安裝腳本 get.hy2.sh 安裝 Hysteria 2"
+bash <(curl -fsSL https://get.hy2.sh/)
+PW=$(rand_hex 16)
+get_cert "$DOMAIN" /etc/hysteria/cert hysteria-server.service
+cat > /etc/hysteria/config.yaml <<YAML
+listen: :$PORT
+tls:
+  cert: /etc/hysteria/cert/cert.pem
+  key: /etc/hysteria/cert/key.pem
+auth:
+  type: password
+  password: $PW
+masquerade:
+  type: proxy
+  proxy:
+    url: https://www.bing.com/
+    rewriteHost: true
+YAML
+systemctl enable hysteria-server.service >/dev/null 2>&1 || true
+systemctl restart hysteria-server.service; sleep 1
+systemctl is-active --quiet hysteria-server.service || { journalctl -u hysteria-server -n 25 --no-pager || true; die "hysteria-server 啟動失敗"; }
+open_fw udp "$PORT"
+#@uninstall
+systemctl disable --now hysteria-server.service 2>/dev/null || true
+bash <(curl -fsSL https://get.hy2.sh/) --remove || true
+rm -rf /etc/hysteria
+#@fw udp @@PORT@@
+#@v2rayng
+hysteria2://{{PW}}@{{HOST}}:{{PORT}}/?sni={{DOMAIN}}#{{NAME}}
+#@nekobox
+hysteria2://{{PW}}@{{HOST}}:{{PORT}}/?sni={{DOMAIN}}#{{NAME}}
+#@mihomo
+- name: {{NAME}}
+  type: hysteria2
+  server: {{HOST}}
+  port: {{PORT}}
+  password: "{{PW}}"
+  sni: {{DOMAIN}}
+  alpn: [h3]
+#@singbox
+[{"type":"hysteria2","tag":"proxy","server":"{{HOST}}","server_port":{{PORT}},"password":"{{PW}}","tls":{"enabled":true,"server_name":"{{DOMAIN}}","alpn":["h3"]}}]
+#@tips
+這是 Hysteria2 的「最基本版」：沒有 Salamander 混淆、沒有端口跳躍，等於是看起來最像標準 QUIC/HTTP3 的樣子。
+GFW 自 2024-04 起對 QUIC SNI 做封鎖，UDP 方案只能當備胎；想要混淆與跳躍請改用「Hysteria2 + Salamander」。
+官方文件說明：開啟混淆會讓伺服器和標準 QUIC 不相容，所以這個版本適合想保持標準 QUIC 外觀的場景。
