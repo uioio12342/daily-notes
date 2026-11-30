@@ -1,0 +1,15 @@
+# 金鑰與本機設定（絕對不要上傳）
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+*.p12
+secrets*.json
+
+# 產生物與快取
+node_modules/
+__pycache__/
+*.pyc
+worker/.wrangler/
+.DS_Store
