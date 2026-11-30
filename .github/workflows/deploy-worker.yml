@@ -1,9 +1,14 @@
 name: deploy-worker
+# 安全修正（2026-12-01）：拿掉寫死在檔案裡的通行碼雜湊預設值。
+# ACCESS_TOKEN 只從 GitHub Secrets 讀；沒設就略過（Worker 會保留原本的值，從沒設過則一律拒絕）。
 on:
   push:
     branches: [main]
     paths: ['worker/**', '.github/workflows/deploy-worker.yml']
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
@@ -16,7 +21,7 @@ jobs:
         id: chk
         run: |
           if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::warning::未設定 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID，略過 Worker 部署"; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.chk.outputs.ok == 'true'
       - name: 部署 Worker
         if: steps.chk.outputs.ok == 'true'
@@ -26,7 +31,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
           command: deploy
-      - name: 推送 Worker 秘密（只推有值的；ACCESS_TOKEN 預設用通行碼雜湊）
+      - name: 推送 Worker 秘密（只推有值的）
         if: steps.chk.outputs.ok == 'true'
         working-directory: worker
         env:
@@ -35,7 +40,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN || '84881018092d072186abe0b57e03d5322c6dc7a097b2d0d8b95be7347c6e7ae4' }}
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
         run: |
           for n in ACCESS_TOKEN GEMINI_API_KEY ANTHROPIC_API_KEY OPENROUTER_API_KEY; do
             v="${!n:-}"

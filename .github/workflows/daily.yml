@@ -1,47 +1,73 @@
 name: daily-intel
-# 每天新加坡時間約 06:00（UTC 22:00）：AI 爬蟲 + AI 分析 → 更新 data/*.json → 驗證 → commit → 觸發部署
+# 每天新加坡時間約 06:00（UTC 22:00）：抓取 + AI 分析 → 只更新 site/data/*.json → 驗證 → commit → 觸發部署
+# 安全修正（2026-12-01）：
+#  - 金鑰只給「抓取 + AI 分析」這一步，安裝套件的步驟拿不到
+#  - 不再安裝 Crawl4AI（daily.py 會自動退回 Jina Reader / requests）；其餘套件鎖版本
+#  - AI 對 src/、protos.js 的任何改動一律丟棄，絕不自動上線部署腳本
+#  - 只 commit site/data；沒有新資料時發出警告，不再「假成功」
+
 on:
   schedule:
     - cron: '7 22 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: write
-  actions: write
+  contents: write   # 推送 site/data
+  actions: write    # 觸發 deploy.yml
+
+concurrency:
+  group: daily-intel
+  cancel-in-progress: false
 
 jobs:
   daily:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: 安裝依賴（Crawl4AI 失敗會自動退回 Jina Reader / requests）
-        run: |
-          pip install requests pyyaml
-          pip install crawl4ai && crawl4ai-setup || echo "::warning::Crawl4AI 安裝失敗，改用 Jina Reader / requests"
-      - name: 抓取 + AI 分析
+
+      - name: 安裝依賴（鎖定版本，拿不到任何金鑰）
+        run: pip install --disable-pip-version-check -r crawler/requirements.txt
+
+      - name: 抓取 + AI 分析（只有這一步拿得到金鑰）
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 crawler/daily.py
-      - name: 驗證（失敗就還原，不上線）
+
+      - name: 丟棄 AI 對部署腳本的任何改動（只允許更新 site/data）
+        run: |
+          git checkout -- src site/assets/protos.js
+          git clean -fdq -- src
+          echo "目前改動："; git status --porcelain
+
+      - name: 驗證（失敗就停止，不會 commit）
         run: |
           node tools/build.js
           node tools/verify.js
           python3 tools/validate_data.py
-      - name: Commit
+
+      - name: Commit（只提交 site/data）
         id: commit
         run: |
           git config user.name "daily-notes-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add -A site/data src site/assets/protos.js
-          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else git commit -m "daily intel $(date -u +%F)"; git push; echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          git add -- site/data
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::今天沒有新資料（AI 失敗、金鑰未設或被驗證擋下），請檢查上面「抓取 + AI 分析」的紀錄"
+          else
+            git commit -m "daily intel $(date -u +%F)"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: 觸發兩個網站部署（GITHUB_TOKEN 的 push 不會自動觸發其他 workflow）
         if: steps.commit.outputs.changed == 'true'
         env:
